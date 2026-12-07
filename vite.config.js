@@ -1,0 +1,44 @@
+import { defineConfig } from 'vitest/config';
+import adapter from '@sveltejs/adapter-static';
+import { sveltekit } from '@sveltejs/kit/vite';
+
+export default defineConfig({
+	plugins: [
+		sveltekit({
+			compilerOptions: {
+				// Force runes mode for the project, except for libraries. Can be removed in svelte 6.
+				runes: ({ filename }) =>
+					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
+			},
+
+			// Site 100% estático: cada página vira um .html pronto em build/.
+			// Funciona em qualquer hospedagem de arquivos (GitHub Pages, Netlify, Vercel...).
+			adapter: adapter({ fallback: '404.html' }),
+
+			// Pasta dos arquivos gerados (JS/CSS). "app" em vez de "_app" porque algumas
+			// hospedagens reservam nomes que começam com "_".
+			appDir: 'app',
+
+			// ROUTER=hash gera uma versão que funciona até sem configurar o servidor
+			// (as rotas ficam como #/buscar). Usado na prévia; o padrão é URL normal.
+			router: { type: process.env.ROUTER === 'hash' ? 'hash' : 'pathname' },
+
+			// BASE_PATH permite publicar em subpasta, ex.: GitHub Pages em /talentoo
+			paths: { base: /** @type {'' | `/${string}`} */ (process.env.BASE_PATH ?? '') }
+		})
+	],
+	test: {
+		expect: { requireAssertions: true },
+		projects: [
+			{
+				extends: './vite.config.js',
+				test: {
+					name: 'server',
+					environment: 'node',
+					include: ['src/**/*.{test,spec}.{js,ts}'],
+					exclude: ['src/**/*.svelte.{test,spec}.{js,ts}']
+				}
+			}
+		]
+	}
+});
