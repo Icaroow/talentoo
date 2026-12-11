@@ -50,8 +50,9 @@
 
 		entrando = true;
 		try {
-			await sessao.entrar(identificador, senha, lembrar);
-			await goto(resolve(/** @type {'/'} */ (destinoAposLogin(page.url))));
+			const usuario = await sessao.entrar(identificador, senha, lembrar);
+			const destino = usuario.tipo_escolhido ? destinoAposLogin(page.url) : '/completar-perfil';
+			await goto(resolve(/** @type {'/'} */ (destino)));
 		} catch (err) {
 			falhaLogin = err instanceof Error ? err.message : 'Não foi possível entrar.';
 			entrando = false;

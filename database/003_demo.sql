@@ -10,9 +10,10 @@
 
 BEGIN;
 
-INSERT INTO usuarios (nome, apelido, email, email_verificado, senha_hash)
+INSERT INTO usuarios (nome, apelido, email, email_verificado, senha_hash, tipo, tipo_escolhido)
 SELECT 'Pessoa Demo', 'demo', 'demo@talentoo.com', true,
-       'scrypt$KG/7xqcef5co1YR52hQRbw==$/eWcSCW8DnoZE+gzj2F+LJJb0gKVekC0efrxBKST4KflidjSPIeQw/uDEXGyVjfPDg+o1RKZDa3GMH3BwG8hXQ=='
+       'scrypt$KG/7xqcef5co1YR52hQRbw==$/eWcSCW8DnoZE+gzj2F+LJJb0gKVekC0efrxBKST4KflidjSPIeQw/uDEXGyVjfPDg+o1RKZDa3GMH3BwG8hXQ==',
+       'cliente', true
 WHERE NOT EXISTS (SELECT 1 FROM usuarios WHERE lower(email) = 'demo@talentoo.com');
 
 COMMIT;

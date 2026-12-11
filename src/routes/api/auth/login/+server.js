@@ -36,7 +36,7 @@ export async function POST({ request, cookies, getClientAddress }) {
 	const userAgent = request.headers.get('user-agent');
 
 	const { rows } = await consultar(
-		`SELECT id, nome, email, avatar_url, senha_hash
+		`SELECT id, nome, email, avatar_url, tipo, tipo_escolhido, senha_hash
 		   FROM usuarios
 		  WHERE lower(email) = lower($1) OR lower(apelido) = lower($1)
 		  LIMIT 1`,
@@ -86,7 +86,9 @@ export async function POST({ request, cookies, getClientAddress }) {
 			id: usuario.id,
 			nome: usuario.nome,
 			email: usuario.email,
-			avatar_url: usuario.avatar_url
+			avatar_url: usuario.avatar_url,
+			tipo: usuario.tipo,
+			tipo_escolhido: usuario.tipo_escolhido
 		}
 	});
 }

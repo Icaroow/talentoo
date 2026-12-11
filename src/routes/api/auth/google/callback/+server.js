@@ -71,7 +71,7 @@ export async function GET({ url, cookies, request, getClientAddress }) {
 	}
 
 	const client = await db().connect();
-	/** @type {{ id: string, novo: boolean, vinculado: boolean }} */
+	/** @type {{ id: string, novo: boolean, vinculado: boolean, tipoEscolhido: boolean }} */
 	let resultado;
 
 	try {
@@ -79,7 +79,7 @@ export async function GET({ url, cookies, request, getClientAddress }) {
 
 		// 1. Já existe uma conta Google vinculada?
 		const existente = await client.query(
-			`SELECT u.id
+			`SELECT u.id, u.tipo_escolhido
 			   FROM contas_google c
 			   JOIN usuarios u ON u.id = c.usuario_id
 			  WHERE c.google_sub = $1`,
@@ -109,15 +109,21 @@ export async function GET({ url, cookies, request, getClientAddress }) {
 				  WHERE id = $1`,
 				[id, dados.nome, dados.avatarUrl]
 			);
-			resultado = { id, novo: false, vinculado: false };
+			resultado = {
+				id,
+				novo: false,
+				vinculado: false,
+				tipoEscolhido: existente.rows[0].tipo_escolhido
+			};
 		} else {
 			// 2. Existe usuário com o mesmo e-mail? Então vincula em vez de duplicar.
 			const porEmail = await client.query(
-				'SELECT id FROM usuarios WHERE lower(email) = lower($1)',
+				'SELECT id, tipo_escolhido FROM usuarios WHERE lower(email) = lower($1)',
 				[dados.email]
 			);
 
 			let usuarioId = porEmail.rows[0]?.id;
+			let tipoEscolhido = porEmail.rows[0]?.tipo_escolhido ?? false;
 			let vinculado = false;
 
 			if (usuarioId) {
@@ -126,10 +132,11 @@ export async function GET({ url, cookies, request, getClientAddress }) {
 				const criado = await client.query(
 					`INSERT INTO usuarios (nome, email, email_verificado, avatar_url)
 					 VALUES ($1, $2, $3, $4)
-					 RETURNING id`,
+					 RETURNING id, tipo_escolhido`,
 					[dados.nome, dados.email, dados.emailVerificado, dados.avatarUrl]
 				);
 				usuarioId = criado.rows[0].id;
+				tipoEscolhido = criado.rows[0].tipo_escolhido;
 			}
 
 			await client.query(
@@ -148,7 +155,7 @@ export async function GET({ url, cookies, request, getClientAddress }) {
 				]
 			);
 
-			resultado = { id: usuarioId, novo: !vinculado, vinculado };
+			resultado = { id: usuarioId, novo: !vinculado, vinculado, tipoEscolhido };
 		}
 
 		await client.query('COMMIT');
@@ -195,5 +202,5 @@ export async function GET({ url, cookies, request, getClientAddress }) {
 	limparSessoesExpiradas();
 
 	const destino = proximo && /^\/[a-z0-9\-/]*(\?[^#]*)?$/i.test(proximo) ? proximo : '/';
-	redirect(303, destino);
+	redirect(303, resultado.tipoEscolhido ? destino : '/completar-perfil');
 }

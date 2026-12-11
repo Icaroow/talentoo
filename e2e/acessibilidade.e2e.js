@@ -12,6 +12,7 @@ const paginas = [
 	['Entrar', '/entrar/'],
 	['Cadastro', '/cadastro/'],
 	['Cadastro profissional', '/cadastro/?tipo=profissional'],
+	['Completar perfil', '/completar-perfil/'],
 	['Recuperar senha', '/recuperar-senha/'],
 	['Como funciona', '/como-funciona/'],
 	['Contato', '/contato/'],

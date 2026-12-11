@@ -9,6 +9,8 @@
  * @property {string} nome
  * @property {string} email
  * @property {string | null} [avatar_url]
+ * @property {'cliente' | 'profissional'} [tipo]
+ * @property {boolean} [tipo_escolhido]
  */
 
 /** Conta de demonstração semeada em database/003_demo.sql. */
@@ -61,7 +63,7 @@ class Sessao {
 
 	/**
 	 * Cria uma conta e já entra nela.
-	 * @param {{ nome: string, email: string, senha: string, telefone?: string, cidade?: string }} dados
+	 * @param {{ nome: string, email: string, senha: string, telefone?: string, cidade?: string, tipo?: 'cliente' | 'profissional', categoria?: string, experiencia?: string }} dados
 	 * @returns {Promise<Usuario>}
 	 */
 	async cadastrar(dados) {
@@ -78,6 +80,27 @@ class Sessao {
 
 		this.usuario = corpo.usuario;
 		this.pronta = true;
+		return corpo.usuario;
+	}
+
+	/**
+	 * Salva o que a pessoa quer fazer (cliente ou profissional).
+	 * @param {{ tipo: 'cliente' | 'profissional', categoria?: string, cidade?: string, experiencia?: string }} dados
+	 * @returns {Promise<Usuario>}
+	 */
+	async escolherTipo(dados) {
+		const resposta = await fetch('/api/auth/tipo', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(dados)
+		});
+
+		const corpo = await resposta.json().catch(() => ({}));
+		if (!resposta.ok) {
+			throw new Error(corpo.erro ?? 'Não foi possível salvar. Tente de novo.');
+		}
+
+		this.usuario = corpo.usuario;
 		return corpo.usuario;
 	}
 

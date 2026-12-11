@@ -42,6 +42,8 @@ CREATE TABLE usuarios (
 	avatar_url       text,
 	telefone         text,
 	cidade           text,
+	tipo             text NOT NULL DEFAULT 'cliente' CHECK (tipo IN ('cliente', 'profissional')),
+	tipo_escolhido   boolean NOT NULL DEFAULT false,
 	senha_hash       text,
 	criado_em        timestamptz NOT NULL DEFAULT now(),
 	atualizado_em    timestamptz NOT NULL DEFAULT now(),
@@ -155,6 +157,7 @@ CREATE TABLE profissionais (
 	resumo           text,
 	sobre            text,
 	desde            date,
+	experiencia      text CHECK (experiencia IN ('0-1', '1-3', '3-5', '5-10', '10+')),
 	disponibilidade  text CHECK (disponibilidade IN ('imediata', 'semana', 'mes')),
 	criado_em        timestamptz NOT NULL DEFAULT now(),
 	atualizado_em    timestamptz NOT NULL DEFAULT now()

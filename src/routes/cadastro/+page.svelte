@@ -76,7 +76,10 @@
 				email: f.email,
 				senha: f.senha,
 				telefone: f.telefone,
-				cidade: f.cidade
+				cidade: f.cidade,
+				tipo: f.tipo === 'profissional' ? 'profissional' : 'cliente',
+				categoria: profissional ? f.categoria : '',
+				experiencia: profissional ? f.experiencia : ''
 			});
 			criado = true;
 			await tick();
