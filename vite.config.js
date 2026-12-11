@@ -28,6 +28,11 @@ export default defineConfig({
 			paths: { base: /** @type {'' | `/${string}`} */ (process.env.BASE_PATH ?? '') }
 		})
 	],
+	// Permite acessar o servidor de desenvolvimento pelo túnel público
+	// (cloudflared quick tunnel). Só afeta o `npm run dev`.
+	server: {
+		allowedHosts: ['.trycloudflare.com']
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [
