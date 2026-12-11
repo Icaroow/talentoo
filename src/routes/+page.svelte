@@ -1,15 +1,31 @@
 <script>
+	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import Icon from '#lib/components/Icon.svelte';
 	import ProfessionalItem from '#lib/components/ProfessionalItem.svelte';
 	import { categorias, cidades } from '#lib/data/catalogo.js';
-	import { profissionais } from '#lib/data/profissionais.js';
 
-	const destaques = [...profissionais]
-		.sort((a, b) => b.rating - a.rating || b.reviewsCount - a.reviewsCount)
-		.slice(0, 3);
+	/** @type {import('#lib/data/profissionais.js').Profissional[]} */
+	let profissionais = $state([]);
 
-	const oficios = new Set(profissionais.map((p) => p.category)).size;
+	const destaques = $derived(
+		[...profissionais]
+			.sort((a, b) => b.rating - a.rating || b.reviewsCount - a.reviewsCount)
+			.slice(0, 3)
+	);
+
+	const oficios = $derived(new Set(profissionais.map((p) => p.category)).size);
+
+	onMount(async () => {
+		try {
+			const resposta = await fetch('/api/profissionais', {
+				headers: { accept: 'application/json' }
+			});
+			if (resposta.ok) profissionais = (await resposta.json()).profissionais ?? [];
+		} catch {
+			/* a página inicial continua funcionando sem os destaques */
+		}
+	});
 </script>
 
 <svelte:head>
@@ -83,11 +99,20 @@
 			<h2 id="titulo-destaques">Profissionais mais bem avaliados</h2>
 			<a href={resolve('/buscar?ordem=nota')}>Ver todos os profissionais</a>
 		</div>
-		<ul class="lista">
-			{#each destaques as p (p.id)}
-				<li><ProfessionalItem {p} compact /></li>
-			{/each}
-		</ul>
+		{#if destaques.length}
+			<ul class="lista">
+				{#each destaques as p (p.id)}
+					<li><ProfessionalItem {p} compact /></li>
+				{/each}
+			</ul>
+		{:else}
+			<p class="texto-2">
+				Nenhum profissional cadastrado ainda.
+				<a href={resolve('/cadastro?tipo=profissional')}>
+					Seja o primeiro a oferecer seus serviços
+				</a>.
+			</p>
+		{/if}
 	</div>
 </section>
 

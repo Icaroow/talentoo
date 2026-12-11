@@ -1,0 +1,135 @@
+// Profissionais criados só para os testes e2e (ids altos para não colidir com
+// contas reais). O global setup insere; o teardown apaga.
+
+export const FIXTURES = [
+	{
+		id: 9001,
+		nome: 'Carlos Silva',
+		categoria: 'manutencao',
+		cidade: 'parauapebas',
+		nota: 4.9,
+		avaliacoes: 127,
+		resumo: 'Eletricista com 15 anos de experiência em Parauapebas.',
+		sobre: 'Instalações e manutenção elétrica residencial e comercial.',
+		disponibilidade: 'imediata',
+		experiencia: '10+',
+		profissoes: ['eletricista']
+	},
+	{
+		id: 9002,
+		nome: 'Camila Rodrigues',
+		categoria: 'eventos',
+		cidade: 'maraba',
+		nota: 4.8,
+		avaliacoes: 64,
+		resumo: 'Fotógrafa de eventos, casamentos e ensaios.',
+		sobre: 'Registro eventos e faço ensaios fotográficos.',
+		disponibilidade: 'semana',
+		experiencia: '5-10',
+		profissoes: ['fotografo']
+	},
+	{
+		id: 9003,
+		nome: 'Roberto Mendes',
+		categoria: 'tecnologia',
+		cidade: 'curionopolis',
+		nota: 4.7,
+		avaliacoes: 32,
+		resumo: 'Desenvolvedor de sites e sistemas.',
+		sobre: 'Crio sites, lojas virtuais e sistemas sob medida.',
+		disponibilidade: 'mes',
+		experiencia: '3-5',
+		profissoes: ['desenvolvedor']
+	},
+	{
+		id: 9004,
+		nome: 'Ana Souza',
+		categoria: 'beleza',
+		cidade: 'parauapebas',
+		nota: 4.6,
+		avaliacoes: 21,
+		resumo: 'Manicure e pedicure a domicílio.',
+		sobre: 'Atendo em casa ou no salão, com hora marcada.',
+		disponibilidade: 'imediata',
+		experiencia: '1-3',
+		profissoes: ['manicure']
+	},
+	{
+		id: 9005,
+		nome: 'João Lima',
+		categoria: 'construcao',
+		cidade: 'canaa',
+		nota: 4.5,
+		avaliacoes: 18,
+		resumo: 'Pedreiro para reformas e construções.',
+		sobre: 'Alvenaria, reboco, pisos e pequenas reformas.',
+		disponibilidade: 'semana',
+		experiencia: '10+',
+		profissoes: ['pedreiro', 'azulejista']
+	},
+	{
+		id: 9006,
+		nome: 'Maria Oliveira',
+		categoria: 'educacao',
+		cidade: 'maraba',
+		nota: 4.4,
+		avaliacoes: 12,
+		resumo: 'Professora particular de matemática e português.',
+		sobre: 'Reforço escolar do fundamental ao médio.',
+		disponibilidade: 'semana',
+		experiencia: '5-10',
+		profissoes: ['professor-particular']
+	},
+	{
+		id: 9007,
+		nome: 'Pedro Santos',
+		categoria: 'saude',
+		cidade: 'parauapebas',
+		nota: 4.3,
+		avaliacoes: 9,
+		resumo: 'Fisioterapeuta com atendimento domiciliar.',
+		sobre: 'Reabilitação ortopédica e pós-cirúrgica em casa.',
+		disponibilidade: 'mes',
+		experiencia: '3-5',
+		profissoes: ['fisioterapeuta']
+	},
+	{
+		id: 9008,
+		nome: 'Luiza Costa',
+		categoria: 'design',
+		cidade: 'canaa',
+		nota: 4.2,
+		avaliacoes: 7,
+		resumo: 'Designer gráfico para marcas e redes sociais.',
+		sobre: 'Crio identidade visual, posts e materiais impressos.',
+		disponibilidade: 'semana',
+		experiencia: '1-3',
+		profissoes: ['designer-grafico', 'ilustrador']
+	},
+	{
+		id: 9009,
+		nome: 'Lucas Barbosa',
+		categoria: 'consultoria',
+		cidade: 'maraba',
+		nota: 4.1,
+		avaliacoes: 5,
+		resumo: 'Contador para pequenas empresas e autônomos.',
+		sobre: 'Abertura de empresa, impostos e folha de pagamento.',
+		disponibilidade: 'mes',
+		experiencia: '5-10',
+		profissoes: ['contador', 'consultor-financeiro']
+	},
+	{
+		id: 9010,
+		nome: 'Beatriz Alves',
+		categoria: 'eventos',
+		cidade: 'parauapebas',
+		nota: 4.0,
+		avaliacoes: 3,
+		resumo: 'Confeiteira de bolos e doces para festas.',
+		sobre: 'Bolos personalizados, tortas e docinhos para eventos.',
+		disponibilidade: 'imediata',
+		experiencia: '0-1',
+		profissoes: ['confeiteiro']
+	}
+];

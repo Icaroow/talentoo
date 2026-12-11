@@ -7,6 +7,8 @@ const launchOptions = process.env.CHROMIUM_PATH
 	: {};
 
 export default defineConfig({
+	globalSetup: './e2e/global-setup.js',
+	globalTeardown: './e2e/global-teardown.js',
 	webServer: { command: 'npm run build && npm run preview', port: 4173, reuseExistingServer: true },
 	testDir: 'e2e',
 	testMatch: '**/*.e2e.{ts,js}',
