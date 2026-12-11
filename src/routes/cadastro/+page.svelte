@@ -12,6 +12,7 @@
 	import ErrorSummary from '#lib/components/forms/ErrorSummary.svelte';
 	import { categorias, cidades, experiencias } from '#lib/data/catalogo.js';
 	import { mascararTelefone } from '#lib/busca.js';
+	import { sessao } from '#lib/auth.svelte.js';
 	import * as v from '#lib/validacao.js';
 
 	let f = $state({
@@ -30,6 +31,7 @@
 	let erros = $state({});
 	let criando = $state(false);
 	let criado = $state(false);
+	let falhaCadastro = $state('');
 	/** @type {HTMLHeadingElement | undefined} */
 	let tituloSucesso = $state();
 
@@ -65,13 +67,28 @@
 	/** @param {SubmitEvent} e */
 	async function enviar(e) {
 		e.preventDefault();
+		falhaCadastro = '';
 		if (!validar()) return;
 		criando = true;
-		await new Promise((r) => setTimeout(r, 800)); // simulação: sem backend ainda
-		criando = false;
-		criado = true;
-		await tick();
-		tituloSucesso?.focus();
+		try {
+			await sessao.cadastrar({
+				nome: f.nome,
+				email: f.email,
+				senha: f.senha,
+				telefone: f.telefone,
+				cidade: f.cidade,
+				tipo: f.tipo === 'profissional' ? 'profissional' : 'cliente',
+				categoria: profissional ? f.categoria : '',
+				experiencia: profissional ? f.experiencia : ''
+			});
+			criado = true;
+			await tick();
+			tituloSucesso?.focus();
+		} catch (err) {
+			falhaCadastro = err instanceof Error ? err.message : 'Não foi possível criar a conta.';
+		} finally {
+			criando = false;
+		}
 	}
 </script>
 
@@ -86,15 +103,23 @@
 		</h2>
 		<Notice tipo="ok" titulo="Bem-vindo ao Talentoo, {f.nome.split(' ')[0]}!">
 			<p>
-				Enviaríamos um e-mail para {f.email} para confirmar a conta. Esta é uma demonstração: a conta
-				não foi salva. Para entrar, use a conta demo.
+				Sua conta foi criada e você já está conectado com o e-mail {f.email}. Foto, descrição e
+				serviços você completa depois, no seu perfil.
 			</p>
 		</Notice>
-		<a class="botao botao-principal botao-largo" href={resolve('/entrar')}>Ir para entrar</a>
+		<a class="botao botao-principal botao-largo" href={resolve('/')}>Ir para o início</a>
 	</AuthCard>
 {:else}
 	<AuthCard titulo="Criar conta" subtitulo="É grátis. Leva uns 2 minutos.">
 		<ErrorSummary erros={v.listaDeErros(erros)} />
+
+		<div role="status">
+			{#if falhaCadastro}
+				<Notice tipo="erro" titulo={falhaCadastro}>
+					<p>Se já tem conta, tente entrar com seu e-mail e senha.</p>
+				</Notice>
+			{/if}
+		</div>
 
 		<form novalidate onsubmit={enviar}>
 			<ChoiceGroup

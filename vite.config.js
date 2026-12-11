@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import adapter from '@sveltejs/adapter-static';
+import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 
 export default defineConfig({
@@ -11,9 +11,10 @@ export default defineConfig({
 					filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 			},
 
-			// Site 100% estático: cada página vira um .html pronto em build/.
-			// Funciona em qualquer hospedagem de arquivos (GitHub Pages, Netlify, Vercel...).
-			adapter: adapter({ fallback: '404.html' }),
+			// Servidor Node: necessário para o login com Google (as rotas /api
+			// trocam o código OAuth pelo token e gravam a sessão).
+			// As páginas públicas continuam sendo pré-renderizadas em build/.
+			adapter: adapter(),
 
 			// Pasta dos arquivos gerados (JS/CSS). "app" em vez de "_app" porque algumas
 			// hospedagens reservam nomes que começam com "_".
@@ -27,6 +28,11 @@ export default defineConfig({
 			paths: { base: /** @type {'' | `/${string}`} */ (process.env.BASE_PATH ?? '') }
 		})
 	],
+	// Permite acessar o servidor de desenvolvimento pelo túnel público
+	// (cloudflared quick tunnel). Só afeta o `npm run dev`.
+	server: {
+		allowedHosts: ['.trycloudflare.com']
+	},
 	test: {
 		expect: { requireAssertions: true },
 		projects: [

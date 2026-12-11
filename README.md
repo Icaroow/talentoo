@@ -2,7 +2,7 @@
 
 Plataforma que conecta quem precisa de um serviço a profissionais autônomos de Parauapebas, Canaã dos Carajás, Curionópolis e Marabá (PA). Projeto acadêmico da FADESA.
 
-> **Estado atual:** front-end completo, **sem backend**. Login, cadastro, pedidos de orçamento e contato são simulados no navegador; nada é enviado ou salvo em servidor.
+> **Estado atual:** interface completa; o login agora tem servidor (SvelteKit no Node) com login por senha e **login com Google**, e o banco é o PostgreSQL descrito em `database/`. Pedidos e contato seguem simulados no navegador.
 
 ## Rodar no computador
 
@@ -15,19 +15,32 @@ npm run dev          # abre em http://localhost:5173
 
 **Conta de demonstração:** usuário `demo`, senha `talentoo123`.
 
+### Banco de dados e login com Google
+
+```bash
+cp .env.example .env   # preencha DATABASE_URL, GOOGLE_CLIENT_ID e GOOGLE_CLIENT_SECRET
+```
+
+- O banco local e o esquema estão em [`database/README.md`](database/README.md).
+- As credenciais do Google saem do Google Cloud Console
+  (_Google Auth Platform > Clientes_) e precisam da URI de retorno
+  `http://localhost:5173/api/auth/google/callback` no ambiente de desenvolvimento.
+- O `.env` não é versionado (contém segredos).
+
 ## Comandos
 
-| Comando                     | O que faz                                                                    |
-| --------------------------- | ---------------------------------------------------------------------------- |
-| `npm run dev`               | Servidor de desenvolvimento com recarga automática                           |
-| `npm run build`             | Gera o site estático em `build/`                                             |
-| `npm run preview`           | Abre o site gerado, como ficará publicado                                    |
-| `npm run check`             | Confere tipos e os avisos de acessibilidade do Svelte                        |
-| `npm run lint`              | Confere formatação (Prettier) e regras de código (ESLint)                    |
-| `npm run format`            | Formata todo o código                                                        |
-| `npm run test:unit`         | Testes das regras de busca e formatação (Vitest)                             |
-| `npm run test:e2e:instalar` | Baixa o navegador dos testes (só na primeira vez)                            |
-| `npm run test:e2e`          | Testes de ponta a ponta + auditoria WCAG com axe, no computador e no celular |
+| Comando                      | O que faz                                                                    |
+| ---------------------------- | ---------------------------------------------------------------------------- |
+| `npm run dev`                | Servidor de desenvolvimento com recarga automática                           |
+| `npm run build`              | Gera o servidor Node em `build/` (adapter-node)                              |
+| `node --env-file=.env build` | Roda o build localmente (defina `ORIGIN=http://localhost:3000`)              |
+| `npm run preview`            | Abre o site gerado, como ficará publicado                                    |
+| `npm run check`              | Confere tipos e os avisos de acessibilidade do Svelte                        |
+| `npm run lint`               | Confere formatação (Prettier) e regras de código (ESLint)                    |
+| `npm run format`             | Formata todo o código                                                        |
+| `npm run test:unit`          | Testes das regras de busca e formatação (Vitest)                             |
+| `npm run test:e2e:instalar`  | Baixa o navegador dos testes (só na primeira vez)                            |
+| `npm run test:e2e`           | Testes de ponta a ponta + auditoria WCAG com axe, no computador e no celular |
 
 Se já tiver o Chrome/Chromium instalado, dá para usá-lo nos testes:
 `CHROMIUM_PATH=/caminho/do/chrome npm run test:e2e`.
@@ -35,7 +48,7 @@ Se já tiver o Chrome/Chromium instalado, dá para usá-lo nos testes:
 ## Stack
 
 - [SvelteKit](https://svelte.dev/docs/kit) 3 com Svelte 5 (runes), JavaScript com tipos via JSDoc
-- `@sveltejs/adapter-static`: cada página vira um `.html` pronto; funciona em qualquer hospedagem de arquivos
+- `@sveltejs/adapter-node`: gera um servidor Node (`build/`) para o login com Google; as páginas públicas continuam pré-renderizadas
 - Fonte self-hosted (sem Google Fonts): **Atkinson Hyperlegible Next**, criada pelo Braille Institute para leitura com baixa visão, em texto e títulos
 - Ícones: `@lucide/svelte`
 - Qualidade: svelte-check, ESLint, Prettier, Vitest, Playwright + axe-core, GitHub Actions
@@ -93,25 +106,27 @@ Ao criar uma página nova:
 ## Publicar
 
 ```bash
-npm run build      # gera build/, pronto para Netlify, Vercel, Cloudflare Pages etc.
+npm run build      # gera build/, um servidor Node pronto para rodar
+node --env-file=.env build   # localmente; em produção defina as variáveis no servidor
 ```
 
-- **GitHub Pages:** ative _Settings > Pages > Source: GitHub Actions_ e rode o workflow _Publicar no GitHub Pages_. Ele já define `BASE_PATH` com o nome do repositório.
-- **Hospedagem sem configuração de rotas:** `npm run build:previa` gera uma versão com endereços do tipo `#/buscar`, que funciona em qualquer servidor de arquivos.
+- A hospedagem precisa rodar Node (Vercel, Render, Fly.io, um VPS etc.) e ter as variáveis `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` e `ORIGIN` (ex.: `https://talentoo.exemplo.com`).
+- Cadastre a URI de retorno de produção em _Clientes_ no Google Cloud Console: `https://<domínio>/api/auth/google/callback`.
+- **Hospedagem sem configuração de rotas:** `npm run build:previa` gera uma versão com endereços do tipo `#/buscar` (sem login, que depende do servidor), que funciona em qualquer servidor de arquivos.
 
 ## Ligar a um backend
 
-Os pontos de troca estão isolados:
+O login já tem backend: `hooks.server.js` lê a sessão, `api/auth/*` faz login por senha, logout e o fluxo do Google, e `lib/server/` guarda banco, sessões, senha e Google.
 
 | Hoje (simulado)                                       | Trocar por                              |
 | ----------------------------------------------------- | --------------------------------------- |
-| `sessao.entrar()` em `src/lib/auth.svelte.js`         | `POST /api/auth/login`                  |
+| `sessao.entrar()` em `src/lib/auth.svelte.js`         | já usa `POST /api/auth/login`           |
 | `src/lib/data/profissionais.js`                       | `GET /api/profissionais` num `+page.js` |
-| `enviar()` em `routes/cadastro/+page.svelte`          | `POST /api/auth/register`               |
+| `enviar()` em `routes/cadastro/+page.svelte`          | já usa `POST /api/auth/register`        |
 | `enviar()` em `routes/profissional/[id]/+page.svelte` | `POST /api/orcamentos`                  |
 | `publicar()` em `routes/pedidos/+page.svelte`         | `POST /api/pedidos`                     |
 
-O modelo do banco (MySQL) está na versão anterior do projeto, em `database/schema.sql`.
+O esquema do banco (PostgreSQL) está em `database/001_schema.sql`.
 
 ## Identidade visual
 

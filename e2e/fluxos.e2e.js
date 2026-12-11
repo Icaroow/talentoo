@@ -78,7 +78,7 @@ test.describe('conta', () => {
 		await expect(page.getByLabel('Tipo de serviço que você faz')).toBeVisible();
 
 		await page.getByLabel('Nome completo').fill('Maria Souza');
-		await page.getByLabel('E-mail').fill('maria@exemplo.com');
+		await page.getByLabel('E-mail').fill(`maria.${Date.now()}@exemplo.com`);
 		await page.getByLabel('Telefone ou WhatsApp').pressSequentially('94999998888');
 		await expect(page.getByLabel('Telefone ou WhatsApp')).toHaveValue('(94) 99999-8888');
 		await page.getByLabel('Cidade', { exact: true }).selectOption('Parauapebas - PA');
