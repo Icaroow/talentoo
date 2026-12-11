@@ -16,6 +16,10 @@
 	let { data } = $props();
 	const p = $derived(data.profissional);
 	const primeiroNome = $derived(p.name.split(' ')[0]);
+	// Serviços cadastrados; se não houver, usa as profissões (ou a categoria).
+	const opcoesServico = $derived(
+		p.services.length ? p.services : p.skills.length ? p.skills : [p.category]
+	);
 
 	// ---------- Compartilhar ----------
 	let avisoCompartilhar = $state('');
@@ -143,9 +147,13 @@
 			<h2 id="t-sobre">Sobre {primeiroNome}</h2>
 			<p>{p.about}</p>
 			<h3>Especialidades</h3>
-			<ul class="etiquetas">
-				{#each p.skills as s (s)}<li>{s}</li>{/each}
-			</ul>
+			{#if p.skills.length}
+				<ul class="etiquetas">
+					{#each p.skills as s (s)}<li>{s}</li>{/each}
+				</ul>
+			{:else}
+				<p class="texto-2">Nenhuma especialidade cadastrada ainda.</p>
+			{/if}
 			{#if p.certifications.length}
 				<h3>Cursos e certificações</h3>
 				<ul class="certificados">
@@ -158,9 +166,15 @@
 
 		<section id="servicos" aria-labelledby="t-servicos">
 			<h2 id="t-servicos">Serviços oferecidos</h2>
-			<ul class="servicos">
-				{#each p.services as s (s)}<li>{s}</li>{/each}
-			</ul>
+			{#if p.services.length}
+				<ul class="servicos">
+					{#each p.services as s (s)}<li>{s}</li>{/each}
+				</ul>
+			{:else}
+				<p class="texto-2">
+					Nenhum serviço detalhado ainda. Fale com {primeiroNome} para saber o que ele atende.
+				</p>
+			{/if}
 		</section>
 
 		<section id="trabalhos" aria-labelledby="t-trabalhos">
@@ -257,7 +271,7 @@
 						id="orc-servico"
 						label="Serviço"
 						placeholder="Escolha o serviço"
-						options={p.services.map((s) => ({ value: s, label: s }))}
+						options={opcoesServico.map((s) => ({ value: s, label: s }))}
 						bind:value={form.servico}
 						error={erros['orc-servico']}
 					/>

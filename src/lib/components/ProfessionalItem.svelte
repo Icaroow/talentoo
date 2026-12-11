@@ -25,7 +25,7 @@
 		<ul class="fatos">
 			<li><Rating rating={p.rating} count={p.reviewsCount} /></li>
 			<li><Icon name="pin" size={16} /> {p.location}</li>
-			{#if !compact}
+			{#if !compact && p.experience && experiencias[p.experience]}
 				<li><Icon name="clock" size={16} /> {experiencias[p.experience]} de experiência</li>
 			{/if}
 		</ul>
@@ -35,7 +35,9 @@
 		{/if}
 	</div>
 
-	<p class="agenda agenda-{p.availability}">{disponibilidades[p.availability]}</p>
+	{#if p.availability && disponibilidades[p.availability]}
+		<p class="agenda agenda-{p.availability}">{disponibilidades[p.availability]}</p>
+	{/if}
 </article>
 
 <style>

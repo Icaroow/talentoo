@@ -27,7 +27,7 @@ async function carregarPerfil(client, usuarioId) {
 	if (!conta) return null;
 
 	const { rows: perfil } = await client.query(
-		`SELECT p.id, p.slug, p.sobre, p.categoria_slug, p.experiencia, p.disponibilidade,
+		`SELECT p.id, p.slug, p.sobre, p.servicos, p.categoria_slug, p.experiencia, p.disponibilidade,
 		        p.cidade_slug, c.nome || ' - ' || c.uf AS cidade
 		   FROM profissionais p
 		   JOIN cidades c ON c.slug = p.cidade_slug
@@ -104,9 +104,19 @@ export async function POST({ request, locals }) {
 	const profissoes = Array.isArray(corpo?.profissoes)
 		? [...new Set(corpo.profissoes.map((/** @type {unknown} */ slug) => String(slug)))]
 		: [];
+	/** @type {string[]} */
+	const servicos = Array.isArray(corpo?.servicos)
+		? corpo.servicos
+				.map((/** @type {unknown} */ item) => String(item).trim())
+				.filter(Boolean)
+				.slice(0, 10)
+		: /** @type {string[]} */ ([]);
 
 	if (profissoes.length > 4) {
 		return json({ erro: 'Escolha no máximo 4 profissões.' }, { status: 400 });
+	}
+	if (servicos.some((item) => item.length > 80)) {
+		return json({ erro: 'Cada serviço pode ter no máximo 80 caracteres.' }, { status: 400 });
 	}
 
 	const erros = {
@@ -161,9 +171,10 @@ export async function POST({ request, locals }) {
 			await client.query(
 				`UPDATE profissionais
 				    SET sobre = $2,
+				        servicos = $4::text[],
 				        disponibilidade = CASE WHEN $3 IN ('imediata', 'semana', 'mes') THEN $3 ELSE disponibilidade END
 				  WHERE usuario_id = $1`,
-				[locals.usuario.id, sobre || null, disponibilidade]
+				[locals.usuario.id, sobre || null, disponibilidade, servicos]
 			);
 
 			if (profissoes.length) {

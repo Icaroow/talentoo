@@ -11,13 +11,15 @@ function mesAno(data) {
 }
 
 const CONSULTA_BASE = `
-	SELECT p.id, p.nome, p.avatar, p.nota, p.total_avaliacoes, p.resumo, p.sobre,
+	SELECT p.id, p.nome, p.avatar, p.nota, p.total_avaliacoes, p.resumo, p.sobre, p.servicos,
 	       p.disponibilidade, p.experiencia, p.criado_em,
+	       u.avatar_url AS usuario_avatar,
 	       c.slug  AS categoria_slug,
 	       c.nome  AS categoria_nome,
 	       ci.nome || ' - ' || ci.uf AS local,
 	       COALESCE(array_agg(pr.nome ORDER BY pr.nome) FILTER (WHERE pr.nome IS NOT NULL), '{}') AS profissoes
 	  FROM profissionais p
+	  LEFT JOIN usuarios u ON u.id = p.usuario_id
 	  JOIN categorias c  ON c.slug = p.categoria_slug
 	  JOIN cidades ci    ON ci.slug = p.cidade_slug
 	  LEFT JOIN profissionais_profissoes pp ON pp.profissional_id = p.id
@@ -25,7 +27,7 @@ const CONSULTA_BASE = `
 `;
 
 const AGRUPAMENTO = `
-	 GROUP BY p.id, c.slug, c.nome, ci.nome, ci.uf
+	 GROUP BY p.id, u.avatar_url, c.slug, c.nome, ci.nome, ci.uf
 `;
 
 /**
@@ -35,12 +37,12 @@ const AGRUPAMENTO = `
 function paraProfissional(linha) {
 	const profissoes = /** @type {string[]} */ (linha.profissoes ?? []);
 	const resumo = linha.resumo || linha.sobre || `Profissional em ${linha.local}.`;
-	const servicos = profissoes.length ? profissoes : [String(linha.categoria_nome)];
+	const servicos = /** @type {string[]} */ (linha.servicos ?? []);
 
 	return {
 		id: Number(linha.id),
 		name: linha.nome,
-		avatar: linha.avatar ?? '',
+		avatar: linha.avatar || linha.usuario_avatar || '',
 		category: linha.categoria_nome,
 		categorySlug: linha.categoria_slug,
 		rating: Number(linha.nota),

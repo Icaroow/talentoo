@@ -44,6 +44,7 @@ psql -h 127.0.0.1 -U talentoo -d talentoo -f database/003_demo.sql
 | `005_tipo_conta.sql`     | Migração: tipo de conta e experiência            |
 | `006_profissoes.sql`     | Migração: profissões específicas (até 4)         |
 | `007_perfil_cascata.sql` | Migração: perfil profissional acompanha a conta  |
+| `008_servicos.sql`       | Migração: serviços oferecidos pelo profissional  |
 
 ## Modelo
 

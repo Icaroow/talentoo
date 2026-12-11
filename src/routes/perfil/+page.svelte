@@ -16,7 +16,7 @@
 	 * @property {{ id: string, nome: string, email: string, avatar_url: string | null, telefone: string | null, cidade: string | null, tipo: 'cliente'|'profissional', tipo_escolhido: boolean, email_verificado: boolean }} usuario
 	 * @property {boolean} tem_senha
 	 * @property {boolean} google
-	 * @property {{ slug: string, sobre: string | null, categoria_slug: string, experiencia: string | null, disponibilidade: string | null, cidade_slug: string, cidade: string, profissoes: { slug: string, nome: string }[] } | null} profissional
+	 * @property {{ slug: string, sobre: string | null, categoria_slug: string, experiencia: string | null, disponibilidade: string | null, cidade_slug: string, cidade: string, servicos: string[], profissoes: { slug: string, nome: string }[] } | null} profissional
 	 * @property {{ slug: string, nome: string, categoria_slug: string | null }[]} profissoes
 	 */
 
@@ -26,7 +26,14 @@
 	let erroCarga = $state('');
 
 	let f = $state({ nome: '', telefone: '', cidade: '' });
-	let p = $state({ sobre: '', categoria: '', cidade: '', experiencia: '', disponibilidade: '' });
+	let p = $state({
+		sobre: '',
+		servicosTexto: '',
+		categoria: '',
+		cidade: '',
+		experiencia: '',
+		disponibilidade: ''
+	});
 	let s = $state({ atual: '', nova: '', confirmar: '' });
 
 	/** Profissões específicas escolhidas (até 4). */
@@ -105,6 +112,7 @@
 			};
 			p = {
 				sobre: dados.profissional?.sobre ?? '',
+				servicosTexto: (dados.profissional?.servicos ?? []).join('\n'),
 				categoria: dados.profissional?.categoria_slug ?? '',
 				cidade: dados.profissional?.cidade ?? '',
 				experiencia: dados.profissional?.experiencia ?? '',
@@ -148,6 +156,10 @@
 					telefone: f.telefone,
 					cidade: f.cidade,
 					sobre: p.sobre,
+					servicos: p.servicosTexto
+						.split('\n')
+						.map((linha) => linha.trim())
+						.filter(Boolean),
 					categoria: p.categoria,
 					cidade_atendimento: p.cidade,
 					experiencia: p.experiencia,
@@ -287,6 +299,14 @@
 							hint="Conte o que você faz, sua experiência e como atende. Aparece no seu perfil público. Até 600 caracteres."
 							bind:value={p.sobre}
 							error={errosPerfil.sobre}
+						/>
+						<TextField
+							id="servicos"
+							label="Serviços oferecidos"
+							multiline
+							rows={4}
+							hint="Um serviço por linha (até 10). Ex.: Instalação de chuveiro, Troca de tomada."
+							bind:value={p.servicosTexto}
 						/>
 						<SelectField
 							id="categoria"
