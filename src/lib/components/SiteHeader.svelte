@@ -65,6 +65,9 @@
 					<li>
 						<a href={resolve('/pedidos')} aria-current={atual('/pedidos')}>Pedidos de clientes</a>
 					</li>
+					<li>
+						<a href={resolve('/perfil')} aria-current={atual('/perfil')}>Meu perfil</a>
+					</li>
 				{/if}
 			</ul>
 
