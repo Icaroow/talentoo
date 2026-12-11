@@ -34,4 +34,7 @@ profissional quando for o caso, e já entra na conta.
 ## Contas de teste
 
 - Senha: `demo` / `talentoo123`
-- Google: só os e-mails em **Usuários de teste** do Google Cloud Console
+- Google: só os e-mails em **Usuários de teste** do Google Cloud Console conseguem
+  entrar com Google.
+- **Quer testar o login com Google?** Comente neste card com o seu e-mail e marque o
+  Talyson (`@talyson17`), que ele adiciona o seu e-mail à lista de usuários de teste.
