@@ -83,6 +83,12 @@ class Sessao {
 		return corpo.usuario;
 	}
 
+	/** @param {Usuario} usuario */
+	atualizarUsuario(usuario) {
+		this.usuario = usuario;
+		this.pronta = true;
+	}
+
 	/**
 	 * Salva o que a pessoa quer fazer (cliente ou profissional).
 	 * @param {{ tipo: 'cliente' | 'profissional', categoria?: string, cidade?: string, experiencia?: string }} dados

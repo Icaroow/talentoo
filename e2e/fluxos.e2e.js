@@ -90,6 +90,25 @@ test.describe('conta', () => {
 		await page.getByRole('button', { name: 'Criar conta' }).click();
 		await expect(page.getByRole('heading', { level: 1, name: 'Conta criada' })).toBeVisible();
 		expect(page.url()).not.toContain('MinhaSenha123');
+
+		// A conta criada já está logada: dá para editar o perfil e trocar a senha.
+		await page.goto('/perfil/');
+		await expect(page.getByRole('heading', { level: 1, name: 'Meu perfil' })).toBeVisible();
+
+		// Profissões específicas (máximo 4): pesquisa e adiciona
+		await page.getByLabel('Pesquisar profissão').fill('pedreiro');
+		await page.getByRole('button', { name: 'Adicionar Pedreiro' }).click();
+		await expect(page.getByRole('button', { name: 'Remover Pedreiro' })).toBeVisible();
+
+		await page.getByLabel('Nome', { exact: true }).fill('Maria Souza Editada');
+		await page.getByRole('button', { name: 'Salvar alterações' }).click();
+		await expect(page.getByText('Alterações salvas.')).toBeVisible();
+
+		await page.getByLabel('Senha atual').fill('MinhaSenha123');
+		await page.getByLabel('Nova senha', { exact: true }).fill('NovaSenha456');
+		await page.getByLabel('Digite a nova senha de novo').fill('NovaSenha456');
+		await page.getByRole('button', { name: 'Alterar senha' }).click();
+		await expect(page.getByText('Senha alterada.')).toBeVisible();
 	});
 
 	test('botão "Mostrar senha" informa o estado', async ({ page }) => {

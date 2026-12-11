@@ -55,6 +55,17 @@ test('Pedidos (logado) passa na auditoria, com a janela aberta também', async (
 	await auditar(page);
 });
 
+test('Perfil (logado) passa na auditoria', async ({ page }) => {
+	await page.goto('/entrar/');
+	await page.getByLabel('E-mail ou nome de usuário').fill('demo');
+	await page.getByLabel('Senha', { exact: true }).fill('talentoo123');
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL('http://localhost:4173/');
+	await page.goto('/perfil/');
+	await expect(page.getByRole('heading', { level: 1, name: 'Meu perfil' })).toBeVisible();
+	await auditar(page);
+});
+
 test('formulário com erros continua acessível', async ({ page }) => {
 	await page.goto('/cadastro/');
 	await page.getByRole('button', { name: 'Criar conta' }).click();
