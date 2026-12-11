@@ -16,7 +16,8 @@
 	 * @property {{ id: string, nome: string, email: string, avatar_url: string | null, telefone: string | null, cidade: string | null, tipo: 'cliente'|'profissional', tipo_escolhido: boolean, email_verificado: boolean }} usuario
 	 * @property {boolean} tem_senha
 	 * @property {boolean} google
-	 * @property {{ slug: string, sobre: string | null, categoria_slug: string, experiencia: string | null, disponibilidade: string | null, cidade_slug: string, cidade: string } | null} profissional
+	 * @property {{ slug: string, sobre: string | null, categoria_slug: string, experiencia: string | null, disponibilidade: string | null, cidade_slug: string, cidade: string, profissoes: { slug: string, nome: string }[] } | null} profissional
+	 * @property {{ slug: string, nome: string, categoria_slug: string | null }[]} profissoes
 	 */
 
 	/** @type {Perfil | null} */
@@ -27,6 +28,43 @@
 	let f = $state({ nome: '', telefone: '', cidade: '' });
 	let p = $state({ sobre: '', categoria: '', cidade: '', experiencia: '', disponibilidade: '' });
 	let s = $state({ atual: '', nova: '', confirmar: '' });
+
+	/** Profissões específicas escolhidas (até 4). */
+	let profissoesEscolhidas = $state(/** @type {{ slug: string, nome: string }[]} */ ([]));
+	/** Lista completa vinda do servidor. */
+	let catalogoProfissoes = $state(
+		/** @type {{ slug: string, nome: string, categoria_slug: string | null }[]} */ ([])
+	);
+	let buscaProfissao = $state('');
+
+	const normalizar = (/** @type {string} */ texto) =>
+		texto
+			.normalize('NFD')
+			.replace(/[\u0300-\u036f]/g, '')
+			.toLowerCase();
+
+	const sugestoes = $derived(
+		catalogoProfissoes
+			.filter(
+				(item) =>
+					!profissoesEscolhidas.some((e) => e.slug === item.slug) &&
+					normalizar(item.nome).includes(normalizar(buscaProfissao))
+			)
+			.slice(0, 8)
+	);
+
+	/** @param {{ slug: string, nome: string }} profissao */
+	function adicionarProfissao(profissao) {
+		if (profissoesEscolhidas.length >= 4) return;
+		if (profissoesEscolhidas.some((e) => e.slug === profissao.slug)) return;
+		profissoesEscolhidas = [...profissoesEscolhidas, profissao];
+		buscaProfissao = '';
+	}
+
+	/** @param {string} slug */
+	function removerProfissao(slug) {
+		profissoesEscolhidas = profissoesEscolhidas.filter((e) => e.slug !== slug);
+	}
 
 	/** @type {Record<string, string>} */
 	let errosPerfil = $state({});
@@ -72,6 +110,8 @@
 				experiencia: dados.profissional?.experiencia ?? '',
 				disponibilidade: dados.profissional?.disponibilidade ?? ''
 			};
+			catalogoProfissoes = dados.profissoes ?? [];
+			profissoesEscolhidas = dados.profissional?.profissoes ?? [];
 			erroCarga = '';
 		} catch (err) {
 			erroCarga = err instanceof Error ? err.message : 'Não foi possível carregar o perfil.';
@@ -111,7 +151,8 @@
 					categoria: p.categoria,
 					cidade_atendimento: p.cidade,
 					experiencia: p.experiencia,
-					disponibilidade: p.disponibilidade
+					disponibilidade: p.disponibilidade,
+					profissoes: profissoesEscolhidas.map((item) => item.slug)
 				})
 			});
 			const dados = await resposta.json().catch(() => ({}));
@@ -279,6 +320,68 @@
 							options={Object.entries(disponibilidades).map(([value, label]) => ({ value, label }))}
 							bind:value={p.disponibilidade}
 						/>
+
+						<fieldset class="profissoes">
+							<legend>Profissões (até 4)</legend>
+							<p class="texto-2" id="profissoes-dica">
+								Pesquise e clique para adicionar. Ex.: pedreiro, pintor, consultor financeiro.
+							</p>
+
+							<div class="escolhidas" aria-live="polite">
+								{#if profissoesEscolhidas.length}
+									<ul>
+										{#each profissoesEscolhidas as item (item.slug)}
+											<li>
+												<span>{item.nome}</span>
+												<button
+													type="button"
+													class="remover"
+													onclick={() => removerProfissao(item.slug)}
+													aria-label="Remover {item.nome}"
+												>
+													×
+												</button>
+											</li>
+										{/each}
+									</ul>
+								{:else}
+									<p class="texto-2">Nenhuma profissão escolhida.</p>
+								{/if}
+							</div>
+
+							<TextField
+								id="busca-profissao"
+								label="Pesquisar profissão"
+								optional
+								hint="Digite para filtrar a lista"
+								bind:value={buscaProfissao}
+							/>
+
+							{#if buscaProfissao}
+								{#if sugestoes.length}
+									<ul class="sugestoes">
+										{#each sugestoes as item (item.slug)}
+											<li>
+												<button
+													type="button"
+													class="botao botao-contorno"
+													onclick={() => adicionarProfissao(item)}
+													disabled={profissoesEscolhidas.length >= 4}
+												>
+													Adicionar {item.nome}
+												</button>
+											</li>
+										{/each}
+									</ul>
+								{:else}
+									<p class="texto-2">Nenhuma profissão encontrada.</p>
+								{/if}
+							{/if}
+
+							{#if profissoesEscolhidas.length >= 4}
+								<p class="texto-2">Limite de 4 atingido. Remova uma para trocar.</p>
+							{/if}
+						</fieldset>
 					</div>
 				{/if}
 
@@ -381,5 +484,57 @@
 		padding: var(--esp-4) var(--esp-4) var(--esp-1);
 		margin-bottom: var(--esp-5);
 		border-radius: 0 var(--raio-p) var(--raio-p) 0;
+	}
+
+	.profissoes {
+		border: 0;
+		padding: 0;
+		margin: 0 0 var(--esp-5);
+	}
+
+	.profissoes legend {
+		font-weight: 700;
+		padding: 0;
+		margin-bottom: var(--esp-1);
+	}
+
+	.escolhidas ul,
+	.sugestoes {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 var(--esp-3);
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--esp-2);
+	}
+
+	.escolhidas li {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--esp-2);
+		background: var(--branco);
+		border: 1px solid var(--azul);
+		border-radius: 999px;
+		padding: var(--esp-1) var(--esp-2) var(--esp-1) var(--esp-3);
+		font-size: 0.95rem;
+	}
+
+	.remover {
+		border: 0;
+		background: transparent;
+		cursor: pointer;
+		font-size: 1.2rem;
+		line-height: 1;
+		padding: var(--esp-1);
+		border-radius: 50%;
+		color: var(--azul-noite);
+	}
+
+	.remover:hover {
+		background: var(--borda);
+	}
+
+	.sugestoes .botao {
+		margin: 0;
 	}
 </style>

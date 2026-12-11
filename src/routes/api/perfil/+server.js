@@ -27,13 +27,30 @@ async function carregarPerfil(client, usuarioId) {
 	if (!conta) return null;
 
 	const { rows: perfil } = await client.query(
-		`SELECT p.slug, p.sobre, p.categoria_slug, p.experiencia, p.disponibilidade,
+		`SELECT p.id, p.slug, p.sobre, p.categoria_slug, p.experiencia, p.disponibilidade,
 		        p.cidade_slug, c.nome || ' - ' || c.uf AS cidade
 		   FROM profissionais p
 		   JOIN cidades c ON c.slug = p.cidade_slug
 		  WHERE p.usuario_id = $1`,
 		[usuarioId]
 	);
+
+	const { rows: catalogo } = await client.query(
+		'SELECT slug, nome, categoria_slug FROM profissoes ORDER BY nome'
+	);
+
+	let escolhidas = [];
+	if (perfil[0]) {
+		const { rows } = await client.query(
+			`SELECT p.slug, p.nome
+			   FROM profissionais_profissoes pp
+			   JOIN profissoes p ON p.slug = pp.profissao_slug
+			  WHERE pp.profissional_id = $1
+			  ORDER BY p.nome`,
+			[perfil[0].id]
+		);
+		escolhidas = rows;
+	}
 
 	return {
 		usuario: {
@@ -49,7 +66,8 @@ async function carregarPerfil(client, usuarioId) {
 		},
 		tem_senha: conta.tem_senha,
 		google: conta.google,
-		profissional: perfil[0] ?? null
+		profissoes: catalogo,
+		profissional: perfil[0] ? { ...perfil[0], profissoes: escolhidas } : null
 	};
 }
 
@@ -83,6 +101,13 @@ export async function POST({ request, locals }) {
 	const categoria = String(corpo?.categoria ?? '').trim();
 	const experiencia = String(corpo?.experiencia ?? '').trim();
 	const disponibilidade = String(corpo?.disponibilidade ?? '').trim();
+	const profissoes = Array.isArray(corpo?.profissoes)
+		? [...new Set(corpo.profissoes.map((/** @type {unknown} */ slug) => String(slug)))]
+		: [];
+
+	if (profissoes.length > 4) {
+		return json({ erro: 'Escolha no máximo 4 profissões.' }, { status: 400 });
+	}
 
 	const erros = {
 		nome: v.nome(nome),
@@ -140,6 +165,31 @@ export async function POST({ request, locals }) {
 				  WHERE usuario_id = $1`,
 				[locals.usuario.id, sobre || null, disponibilidade]
 			);
+
+			if (profissoes.length) {
+				const { rows } = await client.query(
+					'SELECT slug FROM profissoes WHERE slug = ANY($1::text[])',
+					[profissoes]
+				);
+				if (rows.length !== profissoes.length) {
+					await client.query('ROLLBACK');
+					return json({ erro: 'Uma das profissões escolhidas não existe.' }, { status: 400 });
+				}
+			}
+
+			const { rows: eu } = await client.query(
+				'SELECT id FROM profissionais WHERE usuario_id = $1',
+				[locals.usuario.id]
+			);
+			await client.query('DELETE FROM profissionais_profissoes WHERE profissional_id = $1', [
+				eu[0].id
+			]);
+			for (const slug of profissoes) {
+				await client.query(
+					'INSERT INTO profissionais_profissoes (profissional_id, profissao_slug) VALUES ($1, $2)',
+					[eu[0].id, slug]
+				);
+			}
 		}
 
 		const dados = await carregarPerfil(client, locals.usuario.id);

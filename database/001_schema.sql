@@ -170,6 +170,40 @@ CREATE TRIGGER profissionais_atualizado_em
 	BEFORE UPDATE ON profissionais
 	FOR EACH ROW EXECUTE FUNCTION definir_atualizado_em();
 
+-- Profissões específicas (ex.: pedreiro, pintor), mais fáceis de buscar do que a
+-- categoria ampla (ex.: construção). Um profissional pode ter até 4.
+CREATE TABLE profissoes (
+	slug           text PRIMARY KEY,
+	nome           text NOT NULL UNIQUE,
+	categoria_slug text REFERENCES categorias (slug) ON DELETE SET NULL,
+	CONSTRAINT profissoes_slug_formato CHECK (slug ~ '^[a-z0-9-]+$')
+);
+
+CREATE TABLE profissionais_profissoes (
+	profissional_id bigint NOT NULL REFERENCES profissionais (id) ON DELETE CASCADE,
+	profissao_slug  text NOT NULL REFERENCES profissoes (slug) ON DELETE CASCADE,
+	PRIMARY KEY (profissional_id, profissao_slug)
+);
+
+CREATE INDEX profissionais_profissoes_slug_idx ON profissionais_profissoes (profissao_slug);
+
+-- Garante o limite de 4 também no banco, não só na aplicação.
+CREATE OR REPLACE FUNCTION limite_profissoes_profissional()
+RETURNS trigger
+LANGUAGE plpgsql
+AS $$
+BEGIN
+	IF (SELECT count(*) FROM profissionais_profissoes WHERE profissional_id = NEW.profissional_id) >= 4 THEN
+		RAISE EXCEPTION 'Um profissional pode ter no máximo 4 profissões';
+	END IF;
+	RETURN NEW;
+END;
+$$;
+
+CREATE TRIGGER profissionais_profissoes_limite
+	BEFORE INSERT ON profissionais_profissoes
+	FOR EACH ROW EXECUTE FUNCTION limite_profissoes_profissional();
+
 CREATE TABLE solicitacoes (
 	id                 bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 	cliente_usuario_id uuid REFERENCES usuarios (id) ON DELETE SET NULL,

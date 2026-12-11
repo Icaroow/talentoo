@@ -95,6 +95,11 @@ test.describe('conta', () => {
 		await page.goto('/perfil/');
 		await expect(page.getByRole('heading', { level: 1, name: 'Meu perfil' })).toBeVisible();
 
+		// Profissões específicas (máximo 4): pesquisa e adiciona
+		await page.getByLabel('Pesquisar profissão').fill('pedreiro');
+		await page.getByRole('button', { name: 'Adicionar Pedreiro' }).click();
+		await expect(page.getByRole('button', { name: 'Remover Pedreiro' })).toBeVisible();
+
 		await page.getByLabel('Nome', { exact: true }).fill('Maria Souza Editada');
 		await page.getByRole('button', { name: 'Salvar alterações' }).click();
 		await expect(page.getByText('Alterações salvas.')).toBeVisible();
