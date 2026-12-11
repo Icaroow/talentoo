@@ -1,7 +1,7 @@
 <script>
 	import { resolve, asset } from '$app/paths';
 	import { page } from '$app/state';
-	import { afterNavigate, goto } from '$app/navigation';
+	import { afterNavigate } from '$app/navigation';
 	import { sessao } from '#lib/auth.svelte.js';
 	import Icon from './Icon.svelte';
 
@@ -28,11 +28,6 @@
 			menuAberto = false;
 			botaoMenu?.focus();
 		}
-	}
-
-	function sair() {
-		sessao.sair();
-		goto(resolve('/'));
 	}
 </script>
 
@@ -75,9 +70,11 @@
 
 			<div class="acoes">
 				{#if sessao.logado}
-					<button type="button" class="botao botao-contorno" onclick={sair}>
-						<Icon name="logout" size={18} /> Sair
-					</button>
+					<form method="POST" action={resolve('/api/auth/logout')} class="sair">
+						<button type="submit" class="botao botao-contorno">
+							<Icon name="logout" size={18} /> Sair
+						</button>
+					</form>
 				{:else}
 					<a class="botao botao-contorno" href={resolve('/entrar')} aria-current={atual('/entrar')}>
 						Entrar
@@ -187,6 +184,14 @@
 
 	.acoes > :global(*) {
 		flex: 1 1 8rem;
+	}
+
+	.sair {
+		display: flex;
+	}
+
+	.sair :global(button) {
+		flex: 1;
 	}
 
 	@media (min-width: 60rem) {

@@ -21,8 +21,22 @@
 	let entrando = $state(false);
 	let pediuLogin = $state(false);
 
+	/** Mensagens devolvidas pelo retorno do Google (?erro=...). */
+	const ERROS_GOOGLE = /** @type {Record<string, string>} */ ({
+		acesso_negado: 'Você cancelou a entrada com o Google.',
+		google_recusou: 'O Google não concluiu a entrada. Tente de novo.',
+		sessao_expirada: 'A tentativa de entrada expirou. Clique de novo em "Continuar com o Google".',
+		token_invalido: 'Não foi possível confirmar sua conta Google. Tente de novo.',
+		erro_servidor: 'Deu um problema no servidor ao entrar. Tente de novo em instantes.'
+	});
+
 	onMount(() => {
 		pediuLogin = page.url.searchParams.has('proximo');
+
+		const codigoErro = page.url.searchParams.get('erro');
+		if (codigoErro)
+			falhaLogin = ERROS_GOOGLE[codigoErro] ?? 'Não foi possível entrar com o Google.';
+
 		if (sessao.logado)
 			goto(resolve(/** @type {'/'} */ (destinoAposLogin(page.url))), { replaceState: true });
 	});
@@ -69,6 +83,13 @@
 		{/if}
 	</div>
 
+	<button class="botao google" type="button" onclick={() => sessao.entrarComGoogle()}>
+		<span class="g" aria-hidden="true">G</span>
+		Continuar com o Google
+	</button>
+
+	<p class="ou" aria-hidden="true"><span>ou entre com e-mail e senha</span></p>
+
 	<form novalidate onsubmit={enviar}>
 		<TextField
 			id="identificador"
@@ -97,5 +118,46 @@
 		margin: var(--esp-4) 0 0;
 		text-align: center;
 		max-width: none;
+	}
+
+	.google {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: var(--esp-3);
+		width: 100%;
+		margin-top: var(--esp-4);
+		background: #fff;
+		color: var(--azul-noite);
+		border: 2px solid var(--azul-noite);
+	}
+
+	.google .g {
+		display: inline-grid;
+		place-items: center;
+		width: 24px;
+		height: 24px;
+		border-radius: 50%;
+		font-weight: 800;
+		color: #4285f4;
+	}
+
+	.ou {
+		display: flex;
+		align-items: center;
+		gap: var(--esp-3);
+		margin: var(--esp-4) 0;
+		color: var(--texto-2);
+		font-size: 0.9rem;
+		max-width: none;
+	}
+
+	.ou::before,
+	.ou::after {
+		content: '';
+		flex: 1;
+		height: 1px;
+		background: currentColor;
+		opacity: 0.3;
 	}
 </style>

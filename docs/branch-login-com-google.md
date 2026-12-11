@@ -30,7 +30,7 @@ autorização pelo token (o `client_secret` nunca pode ir para o navegador).
 ### Dentro do escopo
 
 1. **Fluxo OAuth 2.0 / OpenID Connect** com o Google, usando
-   *Authorization Code Flow* + **PKCE**.
+   _Authorization Code Flow_ + **PKCE**.
 2. **Tela de entrada** (`src/routes/entrar/`): botão "Continuar com o Google" acima
    ou abaixo do formulário atual, com o mesmo padrão visual (`AuthCard`, `Notice`).
 3. **Endpoint de retorno** (`/api/auth/google/callback`) para receber o `code`,
@@ -53,15 +53,15 @@ autorização pelo token (o `client_secret` nunca pode ir para o navegador).
 
 ## Mudanças técnicas previstas
 
-| Arquivo / área | Mudança |
-| --- | --- |
-| `src/lib/auth.svelte.js` | `entrar()` passa a chamar a API; novo `entrarComGoogle()` |
-| `src/routes/entrar/+page.svelte` | Botão "Continuar com o Google" + tratamento de `?erro=` do callback |
-| `src/hooks.server.js` (novo) | Verificação de sessão no servidor |
-| `src/routes/api/auth/google/+server.js` (novo) | Redireciona para o consentimento do Google |
-| `src/routes/api/auth/google/callback/+server.js` (novo) | Troca `code` por token, cria sessão, redireciona |
-| `.env` / `.env.example` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ORIGIN`, `SESSION_SECRET` |
-| `README.md` | Seção "Login com Google" e como configurar as credenciais |
+| Arquivo / área                                          | Mudança                                                                |
+| ------------------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/lib/auth.svelte.js`                                | `entrar()` passa a chamar a API; novo `entrarComGoogle()`              |
+| `src/routes/entrar/+page.svelte`                        | Botão "Continuar com o Google" + tratamento de `?erro=` do callback    |
+| `src/hooks.server.js` (novo)                            | Verificação de sessão no servidor                                      |
+| `src/routes/api/auth/google/+server.js` (novo)          | Redireciona para o consentimento do Google                             |
+| `src/routes/api/auth/google/callback/+server.js` (novo) | Troca `code` por token, cria sessão, redireciona                       |
+| `.env` / `.env.example`                                 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `ORIGIN`, `SESSION_SECRET` |
+| `README.md`                                             | Seção "Login com Google" e como configurar as credenciais              |
 
 **Dependência de arquitetura:** o projeto hoje é 100% estático. Para esta branch
 será preciso escolher um adaptador com servidor (`adapter-node`, Vercel, Netlify
@@ -106,3 +106,21 @@ fora do build. Essa decisão deve ser tomada no início da implementação.
 - Google Identity — OpenID Connect: <https://developers.google.com/identity/openid-connect/openid-connect>
 - OAuth 2.0 para aplicativos da Web: <https://developers.google.com/identity/protocols/oauth2/web-server>
 - SvelteKit — Hooks e cookies: <https://svelte.dev/docs/kit/hooks>
+
+## Andamento
+
+Implementado nesta branch:
+
+- [x] Banco PostgreSQL `talentoo` com esquema em `database/` (usuarios, contas_google, sessoes, eventos_auth)
+- [x] Cliente OAuth criado no Google Cloud (`Talentoo Web`)
+- [x] Rotas `/api/auth/google`, `/callback`, `/login`, `/logout`, `/sessao`
+- [x] `hooks.server.js` carregando a sessão do cookie
+- [x] Botão "Continuar com o Google" na página de entrada
+- [x] Login por senha usando a conta de demonstração do banco
+- [x] `npm run check`, `npm run lint` e testes e2e (computador e celular) passando
+
+Pendente / próximo passo:
+
+- [ ] Cadastrar a URI de retorno de produção no Google Cloud Console
+- [ ] Cadastro de novos usuários (`/api/auth/register`)
+- [ ] Imagem/logotipo no consentimento e publicação do app (fora do modo de teste)

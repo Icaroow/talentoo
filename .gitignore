@@ -1,0 +1,17 @@
+# Dependências
+node_modules/
+
+# Build do SvelteKit
+.svelte-kit/
+build/
+
+# Ambiente e segredos
+.env
+.env.*
+!.env.example
+
+# Testes e sistema
+test-results/
+playwright-report/
+.DS_Store
+*.log
