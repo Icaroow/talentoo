@@ -35,11 +35,12 @@ psql -h 127.0.0.1 -U talentoo -d talentoo -f database/003_demo.sql
 
 ## Arquivos
 
-| Arquivo          | Conteúdo                                         |
-| ---------------- | ------------------------------------------------ |
-| `001_schema.sql` | Tabelas, índices, chaves estrangeiras e triggers |
-| `002_seed.sql`   | Categorias e cidades do site                     |
-| `003_demo.sql`   | Conta de demonstração (`demo` / `talentoo123`)   |
+| Arquivo                  | Conteúdo                                         |
+| ------------------------ | ------------------------------------------------ |
+| `001_schema.sql`         | Tabelas, índices, chaves estrangeiras e triggers |
+| `002_seed.sql`           | Categorias e cidades do site                     |
+| `003_demo.sql`           | Conta de demonstração (`demo` / `talentoo123`)   |
+| `004_perfil_contato.sql` | Migração: `telefone` e `cidade` em `usuarios`    |
 
 ## Modelo
 

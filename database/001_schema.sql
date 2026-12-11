@@ -40,6 +40,8 @@ CREATE TABLE usuarios (
 	email            text NOT NULL,
 	email_verificado boolean NOT NULL DEFAULT false,
 	avatar_url       text,
+	telefone         text,
+	cidade           text,
 	senha_hash       text,
 	criado_em        timestamptz NOT NULL DEFAULT now(),
 	atualizado_em    timestamptz NOT NULL DEFAULT now(),

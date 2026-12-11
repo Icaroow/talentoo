@@ -122,5 +122,5 @@ Implementado nesta branch:
 Pendente / próximo passo:
 
 - [ ] Cadastrar a URI de retorno de produção no Google Cloud Console
-- [ ] Cadastro de novos usuários (`/api/auth/register`)
+- [x] Cadastro de novos usuários (`/api/auth/register`)
 - [ ] Imagem/logotipo no consentimento e publicação do app (fora do modo de teste)

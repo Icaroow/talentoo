@@ -122,7 +122,7 @@ O login já tem backend: `hooks.server.js` lê a sessão, `api/auth/*` faz login
 | ----------------------------------------------------- | --------------------------------------- |
 | `sessao.entrar()` em `src/lib/auth.svelte.js`         | já usa `POST /api/auth/login`           |
 | `src/lib/data/profissionais.js`                       | `GET /api/profissionais` num `+page.js` |
-| `enviar()` em `routes/cadastro/+page.svelte`          | `POST /api/auth/register`               |
+| `enviar()` em `routes/cadastro/+page.svelte`          | já usa `POST /api/auth/register`        |
 | `enviar()` em `routes/profissional/[id]/+page.svelte` | `POST /api/orcamentos`                  |
 | `publicar()` em `routes/pedidos/+page.svelte`         | `POST /api/pedidos`                     |
 

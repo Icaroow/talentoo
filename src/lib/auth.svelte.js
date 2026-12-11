@@ -59,6 +59,28 @@ class Sessao {
 		return dados.usuario;
 	}
 
+	/**
+	 * Cria uma conta e já entra nela.
+	 * @param {{ nome: string, email: string, senha: string, telefone?: string, cidade?: string }} dados
+	 * @returns {Promise<Usuario>}
+	 */
+	async cadastrar(dados) {
+		const resposta = await fetch('/api/auth/register', {
+			method: 'POST',
+			headers: { 'content-type': 'application/json' },
+			body: JSON.stringify(dados)
+		});
+
+		const corpo = await resposta.json().catch(() => ({}));
+		if (!resposta.ok) {
+			throw new Error(corpo.erro ?? 'Não foi possível criar a conta.');
+		}
+
+		this.usuario = corpo.usuario;
+		this.pronta = true;
+		return corpo.usuario;
+	}
+
 	/** Manda o navegador para o fluxo do Google (o retorno abre a sessão). */
 	entrarComGoogle() {
 		window.location.href = '/api/auth/google';
