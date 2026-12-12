@@ -39,6 +39,7 @@
 	</div>
 	<div class="container base">
 		<p>© 2025–2026 Talentoo. Projeto acadêmico da FADESA, Parauapebas (PA).</p>
+		<p class="versao">v{__VERSAO_APP__}</p>
 	</div>
 </footer>
 
@@ -94,6 +95,10 @@
 	}
 
 	.base {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--esp-2) var(--esp-4);
+		justify-content: space-between;
 		margin-top: var(--esp-6);
 		padding-block: var(--esp-4);
 		border-top: 1px solid #34506f;
@@ -103,5 +108,10 @@
 
 	.base p {
 		margin: 0;
+	}
+
+	.versao {
+		font-variant-numeric: tabular-nums;
+		opacity: 0.8;
 	}
 </style>
