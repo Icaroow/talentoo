@@ -1,6 +1,6 @@
 {
 	"name": "talentoo",
-	"version": "0.0.6",
+	"version": "0.0.7",
 	"private": true,
 	"type": "module",
 	"imports": {
@@ -20,7 +20,8 @@
 		"test": "npm run test:unit -- --run && npm run test:e2e",
 		"test:e2e": "playwright test",
 		"test:e2e:instalar": "playwright install --with-deps chromium",
-		"build:previa": "ROUTER=hash vite build"
+		"build:previa": "ROUTER=hash vite build",
+		"versao:patch": "npm version patch --no-git-tag-version"
 	},
 	"devDependencies": {
 		"@axe-core/playwright": "^4.14.1",
