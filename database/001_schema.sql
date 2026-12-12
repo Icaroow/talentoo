@@ -146,7 +146,7 @@ CREATE TABLE cidades (
 
 CREATE TABLE profissionais (
 	id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
-	usuario_id       uuid UNIQUE REFERENCES usuarios (id) ON DELETE SET NULL,
+	usuario_id       uuid UNIQUE REFERENCES usuarios (id) ON DELETE CASCADE,
 	slug             text NOT NULL UNIQUE,
 	nome             text NOT NULL,
 	categoria_slug   text NOT NULL REFERENCES categorias (slug),
@@ -156,6 +156,7 @@ CREATE TABLE profissionais (
 	total_avaliacoes integer NOT NULL DEFAULT 0 CHECK (total_avaliacoes >= 0),
 	resumo           text,
 	sobre            text,
+	servicos         text[] NOT NULL DEFAULT '{}',
 	desde            date,
 	experiencia      text CHECK (experiencia IN ('0-1', '1-3', '3-5', '5-10', '10+')),
 	disponibilidade  text CHECK (disponibilidade IN ('imediata', 'semana', 'mes')),

@@ -6,11 +6,17 @@
 	import Icon from '#lib/components/Icon.svelte';
 	import ProfessionalItem from '#lib/components/ProfessionalItem.svelte';
 	import ChoiceGroup from '#lib/components/forms/ChoiceGroup.svelte';
-	import { profissionais } from '#lib/data/profissionais.js';
 	import { categorias, cidades, disponibilidades, experiencias } from '#lib/data/catalogo.js';
 	import { filtrarProfissionais, normalizar } from '#lib/busca.js';
 
 	const POR_VEZ = 8;
+
+	// Profissionais vêm do banco (GET /api/profissionais)
+	let profissionais = $state(
+		/** @type {import('#lib/data/profissionais.js').Profissional[]} */ ([])
+	);
+	let carregando = $state(true);
+	let erroBusca = $state('');
 
 	// Estado dos filtros
 	let termoDigitado = $state('');
@@ -69,7 +75,26 @@
 		const o = q.get('ordem');
 		if (o === 'nota' || o === 'experiencia' || o === 'recentes') ordem = o;
 		pronto = true;
+
+		carregarProfissionais();
 	});
+
+	async function carregarProfissionais() {
+		try {
+			const resposta = await fetch('/api/profissionais', {
+				headers: { accept: 'application/json' }
+			});
+			const dados = await resposta.json();
+			if (!resposta.ok)
+				throw new Error(dados.erro ?? 'Não foi possível carregar os profissionais.');
+			profissionais = dados.profissionais ?? [];
+		} catch (err) {
+			erroBusca =
+				err instanceof Error ? err.message : 'Não foi possível carregar os profissionais.';
+		} finally {
+			carregando = false;
+		}
+	}
 
 	// Mantém o endereço igual aos filtros, para dar para compartilhar o link
 	$effect(() => {
@@ -245,7 +270,16 @@
 			</div>
 		</div>
 
-		{#if resultado.length}
+		{#if carregando}
+			<div class="vazio"><p role="status">Carregando profissionais…</p></div>
+		{:else if erroBusca}
+			<div class="vazio">
+				<p><strong>{erroBusca}</strong></p>
+				<button class="botao botao-secundario" type="button" onclick={carregarProfissionais}>
+					Tentar de novo
+				</button>
+			</div>
+		{:else if resultado.length}
 			<ul id="resultados" class="lista">
 				{#each visiveis as p (p.id)}
 					<li><ProfessionalItem {p} headingLevel={2} /></li>

@@ -15,6 +15,7 @@
  * @property {'imediata'|'semana'|'mes'} availability
  * @property {string} memberSince
  * @property {string} summary  texto curto exibido na busca
+ * @property {string} [bio]    trecho da biografia (vindo do banco)
  * @property {string[]} tags
  * @property {string} about  texto da seção "Sobre" do perfil
  * @property {string[]} skills

@@ -15,7 +15,9 @@
 {#if avatar && !falhou}
 	<img
 		class="avatar"
-		src={asset(/** @type {any} */ (`img/profissionais/${avatar}.webp`))}
+		src={/^(https?:|data:)/.test(avatar)
+			? avatar
+			: asset(/** @type {any} */ (`img/profissionais/${avatar}.webp`))}
 		{alt}
 		width={size}
 		height={size}

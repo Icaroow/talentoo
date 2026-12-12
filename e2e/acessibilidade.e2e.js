@@ -8,7 +8,7 @@ const paginas = [
 	['Buscar', '/buscar/'],
 	['Buscar com filtro', '/buscar/?categoria=manutencao'],
 	['Busca sem resultado', '/buscar/?q=astronauta'],
-	['Perfil', '/profissional/3/'],
+	['Perfil', '/profissional/9003/'],
 	['Entrar', '/entrar/'],
 	['Cadastro', '/cadastro/'],
 	['Cadastro profissional', '/cadastro/?tipo=profissional'],

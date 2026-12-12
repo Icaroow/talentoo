@@ -25,17 +25,22 @@
 		<ul class="fatos">
 			<li><Rating rating={p.rating} count={p.reviewsCount} /></li>
 			<li><Icon name="pin" size={16} /> {p.location}</li>
-			{#if !compact}
+			{#if !compact && p.experience && experiencias[p.experience]}
 				<li><Icon name="clock" size={16} /> {experiencias[p.experience]} de experiência</li>
 			{/if}
 		</ul>
 
 		{#if !compact}
 			<p class="resumo">{p.summary}</p>
+			{#if p.bio && p.bio !== p.summary}
+				<p class="bio">{p.bio}</p>
+			{/if}
 		{/if}
 	</div>
 
-	<p class="agenda agenda-{p.availability}">{disponibilidades[p.availability]}</p>
+	{#if p.availability && disponibilidades[p.availability]}
+		<p class="agenda agenda-{p.availability}">{disponibilidades[p.availability]}</p>
+	{/if}
 </article>
 
 <style>
@@ -138,6 +143,17 @@
 		display: -webkit-box;
 		-webkit-line-clamp: 3;
 		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.bio {
+		margin: 0;
+		font-size: 0.9rem;
+		color: var(--texto-2);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}
