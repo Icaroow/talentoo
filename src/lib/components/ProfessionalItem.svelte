@@ -32,6 +32,9 @@
 
 		{#if !compact}
 			<p class="resumo">{p.summary}</p>
+			{#if p.bio && p.bio !== p.summary}
+				<p class="bio">{p.bio}</p>
+			{/if}
 		{/if}
 	</div>
 
@@ -140,6 +143,17 @@
 		display: -webkit-box;
 		-webkit-line-clamp: 3;
 		line-clamp: 3;
+		-webkit-box-orient: vertical;
+		overflow: hidden;
+	}
+
+	.bio {
+		margin: 0;
+		font-size: 0.9rem;
+		color: var(--texto-2);
+		display: -webkit-box;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
 		-webkit-box-orient: vertical;
 		overflow: hidden;
 	}

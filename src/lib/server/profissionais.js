@@ -31,6 +31,19 @@ const AGRUPAMENTO = `
 `;
 
 /**
+ * Corta um texto no limite, sem quebrar palavra, e põe reticências.
+ * @param {string} texto
+ * @param {number} limite
+ */
+function trecho(texto, limite) {
+	const limpo = texto.replace(/\s+/g, ' ').trim();
+	if (limpo.length <= limite) return limpo;
+	const corte = limpo.slice(0, limite);
+	const ultimoEspaco = corte.lastIndexOf(' ');
+	return `${(ultimoEspaco > 40 ? corte.slice(0, ultimoEspaco) : corte).trim()}…`;
+}
+
+/**
  * Converte a linha do banco no formato usado pelos componentes do site.
  * @param {any} linha
  */
@@ -38,6 +51,7 @@ function paraProfissional(linha) {
 	const profissoes = /** @type {string[]} */ (linha.profissoes ?? []);
 	const resumo = linha.resumo || linha.sobre || `Profissional em ${linha.local}.`;
 	const servicos = /** @type {string[]} */ (linha.servicos ?? []);
+	const bio = linha.sobre ? trecho(linha.sobre, 160) : '';
 
 	return {
 		id: Number(linha.id),
@@ -52,6 +66,7 @@ function paraProfissional(linha) {
 		availability: linha.disponibilidade ?? '',
 		memberSince: mesAno(linha.criado_em),
 		summary: resumo,
+		bio,
 		tags: profissoes,
 		about: linha.sobre || resumo,
 		skills: profissoes,

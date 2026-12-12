@@ -145,7 +145,7 @@
 	<div class="secoes">
 		<section id="sobre" aria-labelledby="t-sobre">
 			<h2 id="t-sobre">Sobre {primeiroNome}</h2>
-			<p>{p.about}</p>
+			<p class="bio">{p.about}</p>
 			<h3>Especialidades</h3>
 			{#if p.skills.length}
 				<ul class="etiquetas">
@@ -443,6 +443,10 @@
 
 	h3 {
 		margin-top: var(--esp-5);
+	}
+
+	.bio {
+		white-space: pre-line;
 	}
 
 	.etiquetas {
