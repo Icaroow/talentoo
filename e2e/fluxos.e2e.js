@@ -65,6 +65,8 @@ test.describe('perfil', () => {
 		await page.getByLabel('Seu nome').fill('Maria Souza');
 		await page.getByLabel('Seu e-mail').fill('maria@exemplo.com');
 		await page.getByLabel('Serviço', { exact: true }).selectOption({ index: 1 });
+		await page.getByLabel('Valor estimado (opcional)').fill('abc250,00');
+		await expect(page.getByLabel('Valor estimado (opcional)')).toHaveValue('250,00');
 		await page.getByLabel('O que precisa ser feito').fill('Preciso de um site para minha loja.');
 		await page.getByRole('button', { name: 'Enviar pedido de orçamento' }).click();
 		await expect(page.getByRole('heading', { name: 'Pedido enviado' })).toBeFocused();

@@ -118,6 +118,11 @@
 		}
 	}
 
+	/** @param {Event & { currentTarget: HTMLInputElement | HTMLTextAreaElement }} e */
+	function aoDigitarValor(e) {
+		form.valor = e.currentTarget.value.replace(/[^\d.,]/g, '');
+	}
+
 	function novoPedido() {
 		form = {
 			nome: sessao.usuario?.nome ?? '',
@@ -343,8 +348,9 @@
 							label="Valor estimado (opcional)"
 							inputmode="numeric"
 							optional
-							hint="Quanto você acha que custa? Ex.: 250 ou 1.250,00"
+							hint="Só números. Ex.: 250 ou 1.250,00"
 							bind:value={form.valor}
+							oninput={aoDigitarValor}
 							error={erros['orc-valor']}
 						/>
 						<TextField
