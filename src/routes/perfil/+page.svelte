@@ -420,6 +420,12 @@
 						senha.
 					</p>
 				</Notice>
+			{:else}
+				<p class="recuperar">
+					Esqueceu a senha atual?
+					<a href={resolve('/recuperar-senha')}>Recuperar por e-mail</a>.
+					<span class="texto-2">Isso encerra todas as sessões, inclusive esta.</span>
+				</p>
 			{/if}
 
 			<ErrorSummary erros={v.listaDeErros(errosSenha)} />
@@ -504,6 +510,10 @@
 		padding: var(--esp-4) var(--esp-4) var(--esp-1);
 		margin-bottom: var(--esp-5);
 		border-radius: 0 var(--raio-p) var(--raio-p) 0;
+	}
+
+	.recuperar {
+		margin: 0 0 var(--esp-4);
 	}
 
 	.profissoes {
