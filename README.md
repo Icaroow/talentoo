@@ -4,6 +4,8 @@ Plataforma que conecta quem precisa de um serviço a profissionais autônomos de
 
 > **Estado atual:** interface completa; o login agora tem servidor (SvelteKit no Node) com login por senha e **login com Google**, e o banco é o PostgreSQL descrito em `database/`. Pedidos e contato seguem simulados no navegador.
 
+> **Versão:** fica em `package.json` e aparece no rodapé do site. A cada merge na `main` sobe um patch (`0.0.x`).
+
 ## Rodar no computador
 
 Precisa do [Node.js](https://nodejs.org) 22 ou mais novo.

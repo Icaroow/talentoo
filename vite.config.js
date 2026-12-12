@@ -1,8 +1,15 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vitest/config';
 import adapter from '@sveltejs/adapter-node';
 import { sveltekit } from '@sveltejs/kit/vite';
 
+// Versão exibida no rodapé: vem de package.json (um só lugar para atualizar).
+const { version } = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8'));
+
 export default defineConfig({
+	define: {
+		__VERSAO_APP__: JSON.stringify(version)
+	},
 	plugins: [
 		sveltekit({
 			compilerOptions: {

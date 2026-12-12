@@ -14,7 +14,9 @@ export default defineConfig([
 	prettier,
 	svelte.configs.prettier,
 	{
-		languageOptions: { globals: { ...globals.browser, ...globals.node } }
+		languageOptions: {
+			globals: { ...globals.browser, ...globals.node, __VERSAO_APP__: 'readonly' }
+		}
 	},
 
 	{
