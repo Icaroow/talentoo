@@ -3,16 +3,20 @@
 -->
 <script>
 	import Icon from './Icon.svelte';
+	import TextField from './forms/TextField.svelte';
 
 	/**
 	 * @type {{
 	 *   o: any,
 	 *   modo: 'enviado' | 'recebido',
 	 *   respondendo?: number | null,
-	 *   onresponder?: (id: number, acao: 'aceitar' | 'recusar' | 'cancelar') => void
+	 *   onresponder?: (id: number, acao: 'aceitar' | 'recusar' | 'cancelar', motivo?: string) => void
 	 * }}
 	 */
 	let { o, modo, respondendo = null, onresponder } = $props();
+
+	let recusando = $state(false);
+	let motivo = $state('');
 
 	const ROTULOS = /** @type {Record<string, string>} */ ({
 		novo: 'Aguardando resposta',
@@ -64,36 +68,68 @@
 		{#if valor}<li><Icon name="wallet" size={16} /> Valor estimado: {valor}</li>{/if}
 	</ul>
 
+	{#if o.motivo_recusa}
+		<p class="motivo"><strong>Motivo da recusa:</strong> {o.motivo_recusa}</p>
+	{/if}
+
 	{#if onresponder && o.status === 'novo'}
-		<div class="acoes">
-			{#if modo === 'recebido'}
-				<button
-					class="botao botao-principal"
-					type="button"
-					disabled={ocupado}
-					onclick={() => onresponder(o.id, 'aceitar')}
-				>
-					{ocupado ? 'Salvando…' : 'Aceitar'}
-				</button>
-				<button
-					class="botao botao-contorno"
-					type="button"
-					disabled={ocupado}
-					onclick={() => onresponder(o.id, 'recusar')}
-				>
-					Recusar
-				</button>
-			{:else}
-				<button
-					class="botao botao-contorno"
-					type="button"
-					disabled={ocupado}
-					onclick={() => onresponder(o.id, 'cancelar')}
-				>
-					{ocupado ? 'Cancelando…' : 'Cancelar pedido'}
-				</button>
-			{/if}
-		</div>
+		{#if recusando}
+			<div class="recusa">
+				<TextField
+					id="motivo-recusa-{o.id}"
+					label="Motivo da recusa (opcional)"
+					optional
+					multiline
+					rows={3}
+					maxlength={500}
+					hint="Se quiser, diga por que não vai atender. O cliente vai ver."
+					bind:value={motivo}
+				/>
+				<div class="acoes">
+					<button
+						class="botao botao-contorno"
+						type="button"
+						disabled={ocupado}
+						onclick={() => onresponder(o.id, 'recusar', motivo)}
+					>
+						{ocupado ? 'Salvando…' : 'Confirmar recusa'}
+					</button>
+					<button class="botao botao-contorno" type="button" onclick={() => (recusando = false)}>
+						Voltar
+					</button>
+				</div>
+			</div>
+		{:else}
+			<div class="acoes">
+				{#if modo === 'recebido'}
+					<button
+						class="botao botao-principal"
+						type="button"
+						disabled={ocupado}
+						onclick={() => onresponder(o.id, 'aceitar')}
+					>
+						{ocupado ? 'Salvando…' : 'Aceitar'}
+					</button>
+					<button
+						class="botao botao-contorno"
+						type="button"
+						disabled={ocupado}
+						onclick={() => (recusando = true)}
+					>
+						Recusar
+					</button>
+				{:else}
+					<button
+						class="botao botao-contorno"
+						type="button"
+						disabled={ocupado}
+						onclick={() => onresponder(o.id, 'cancelar')}
+					>
+						{ocupado ? 'Cancelando…' : 'Cancelar pedido'}
+					</button>
+				{/if}
+			</div>
+		{/if}
 	{/if}
 </article>
 
@@ -172,5 +208,16 @@
 		flex-wrap: wrap;
 		gap: var(--esp-3);
 		margin-top: var(--esp-4);
+	}
+
+	.recusa {
+		margin-top: var(--esp-4);
+	}
+
+	.motivo {
+		margin: var(--esp-3) 0 0;
+		padding: var(--esp-3);
+		background: var(--azul-nevoa);
+		border-radius: var(--raio-p);
 	}
 </style>

@@ -127,7 +127,7 @@ export async function criarOrcamento({
  */
 export async function listarEnviados(usuarioId) {
 	const { rows } = await db().query(
-		`SELECT o.id, o.servico, o.mensagem, o.valor_estimado, o.status,
+		`SELECT o.id, o.servico, o.mensagem, o.valor_estimado, o.status, o.motivo_recusa,
 		        o.criado_em, o.respondido_em,
 		        p.nome AS profissional_nome, p.slug AS profissional_slug,
 		        ci.nome || ' - ' || ci.uf AS profissional_cidade
@@ -148,7 +148,7 @@ export async function listarEnviados(usuarioId) {
  */
 export async function listarRecebidos(usuarioId) {
 	const { rows } = await db().query(
-		`SELECT o.id, o.servico, o.mensagem, o.valor_estimado, o.status,
+		`SELECT o.id, o.servico, o.mensagem, o.valor_estimado, o.status, o.motivo_recusa,
 		        o.criado_em, o.respondido_em,
 		        COALESCE(o.contato_nome, u.nome) AS cliente_nome,
 		        COALESCE(o.contato_email, u.email) AS cliente_email,
@@ -172,10 +172,10 @@ const STATUS_POR_ACAO = /** @type {Record<string, string>} */ ({
 
 /**
  * Aceita, recusa ou cancela um orçamento (só quem participa pode).
- * @param {{ orcamentoId: number, usuarioId: string, acao: 'aceitar' | 'recusar' | 'cancelar' }} dados
+ * @param {{ orcamentoId: number, usuarioId: string, acao: 'aceitar' | 'recusar' | 'cancelar', motivo?: string }} dados
  * @returns {Promise<{ erro?: string, status?: number, novoStatus?: string }>}
  */
-export async function responderOrcamento({ orcamentoId, usuarioId, acao }) {
+export async function responderOrcamento({ orcamentoId, usuarioId, acao, motivo = '' }) {
 	const novoStatus = STATUS_POR_ACAO[acao];
 	if (!novoStatus) return { erro: 'Ação inválida.', status: 400 };
 
@@ -213,12 +213,14 @@ export async function responderOrcamento({ orcamentoId, usuarioId, acao }) {
 			return { erro: 'Você não pode fazer isso neste pedido.', status: 403 };
 		}
 
+		const motivoLimpo = novoStatus === 'recusado' ? motivo.trim().slice(0, 500) : null;
 		await client.query(
 			`UPDATE orcamentos
 			    SET status = $2,
+			        motivo_recusa = $3,
 			        respondido_em = CASE WHEN $2 IN ('aceito', 'recusado') THEN now() ELSE respondido_em END
 			  WHERE id = $1`,
-			[orcamentoId, novoStatus]
+			[orcamentoId, novoStatus, motivoLimpo || null]
 		);
 
 		// Quem não fez a ação recebe a notificação.
@@ -240,7 +242,13 @@ export async function responderOrcamento({ orcamentoId, usuarioId, acao }) {
 			await client.query(
 				`INSERT INTO notificacoes (usuario_id, tipo, orcamento_id, titulo, texto)
 				 VALUES ($1, $2, $3, $4, $5)`,
-				[destinoId, tipo, orcamentoId, titulo, orc.servico]
+				[
+					destinoId,
+					tipo,
+					orcamentoId,
+					titulo,
+					motivoLimpo ? `${orc.servico} — motivo: ${motivoLimpo}` : orc.servico
+				]
 			);
 		}
 
@@ -251,7 +259,13 @@ export async function responderOrcamento({ orcamentoId, usuarioId, acao }) {
 			enviarEmail({
 				para: destinoEmail,
 				assunto: titulo,
-				texto: `${titulo}.\nServiço: ${orc.servico}\n\nAbra o Talentoo para ver os detalhes.`
+				texto: [
+					`${titulo}.`,
+					`Serviço: ${orc.servico}`,
+					motivoLimpo ? `Motivo: ${motivoLimpo}` : '',
+					'',
+					'Abra o Talentoo para ver os detalhes.'
+				].join('\n')
 			}).catch((err) => console.error('Falha ao avisar por e-mail:', err));
 		}
 

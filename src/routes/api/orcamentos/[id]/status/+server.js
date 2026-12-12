@@ -25,10 +25,16 @@ export async function POST({ params, request, locals }) {
 	const acao = /** @type {any} */ (corpo?.acao);
 	if (!ACOES.includes(acao)) return json({ erro: 'Ação inválida.' }, { status: 400 });
 
+	const motivo = String(corpo?.motivo ?? '').trim();
+	if (motivo.length > 500) {
+		return json({ erro: 'O motivo pode ter no máximo 500 caracteres.' }, { status: 400 });
+	}
+
 	const resultado = await responderOrcamento({
 		orcamentoId: id,
 		usuarioId: locals.usuario.id,
-		acao
+		acao,
+		motivo
 	});
 	if (resultado.erro) {
 		return json({ erro: resultado.erro }, { status: resultado.status ?? 400 });

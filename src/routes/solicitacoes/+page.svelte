@@ -38,14 +38,15 @@
 	/**
 	 * @param {number} id
 	 * @param {'aceitar' | 'recusar' | 'cancelar'} acao
+	 * @param {string} [motivo]
 	 */
-	async function responder(id, acao) {
+	async function responder(id, acao, motivo = '') {
 		respondendo = id;
 		try {
 			const resposta = await fetch(`/api/orcamentos/${id}/status`, {
 				method: 'POST',
 				headers: { 'content-type': 'application/json' },
-				body: JSON.stringify({ acao })
+				body: JSON.stringify({ acao, motivo })
 			});
 			if (!resposta.ok) {
 				const dados = await resposta.json().catch(() => ({}));

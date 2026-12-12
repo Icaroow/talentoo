@@ -254,6 +254,7 @@ CREATE TABLE orcamentos (
 	contato_nome     text,
 	contato_email    text,
 	contato_telefone text,
+	motivo_recusa    text,
 	status           text NOT NULL DEFAULT 'novo'
 		CHECK (status IN ('novo', 'em_conversa', 'aceito', 'recusado', 'cancelado')),
 	criado_em        timestamptz NOT NULL DEFAULT now(),

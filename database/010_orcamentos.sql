@@ -26,6 +26,7 @@ CREATE TABLE IF NOT EXISTS orcamentos (
 ALTER TABLE orcamentos ADD COLUMN IF NOT EXISTS contato_nome text;
 ALTER TABLE orcamentos ADD COLUMN IF NOT EXISTS contato_email text;
 ALTER TABLE orcamentos ADD COLUMN IF NOT EXISTS contato_telefone text;
+ALTER TABLE orcamentos ADD COLUMN IF NOT EXISTS motivo_recusa text;
 
 CREATE INDEX IF NOT EXISTS orcamentos_cliente_idx      ON orcamentos (cliente_id, criado_em DESC);
 CREATE INDEX IF NOT EXISTS orcamentos_profissional_idx ON orcamentos (profissional_id, criado_em DESC);
