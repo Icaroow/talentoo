@@ -75,8 +75,7 @@
 			'orc-servico': v.obrigatorio(form.servico, 'Escolha o serviço que você precisa'),
 			'orc-mensagem': v.obrigatorio(form.mensagem, 'Conte o que precisa ser feito'),
 			'orc-valor':
-				form.valor.trim() &&
-				!/^\d{1,3}(\.\d{3})*(,\d{1,2})?$|^\d+([.,]\d{1,2})?$/.test(form.valor.trim())
+				form.valor.trim() && !/^\d{1,3}(\.\d{3})*,\d{2}$/.test(form.valor.trim())
 					? 'Digite um valor como 250 ou 1.250,00'
 					: ''
 		};
@@ -118,9 +117,25 @@
 		}
 	}
 
-	/** @param {Event & { currentTarget: HTMLInputElement | HTMLTextAreaElement }} e */
+	/**
+	 * Máscara de dinheiro: só dígitos, preenchendo os centavos da direita para a
+	 * esquerda (1234 -> 12,34). Vazio continua vazio, porque o campo é opcional.
+	 * @param {Event & { currentTarget: HTMLInputElement | HTMLTextAreaElement }} e
+	 */
 	function aoDigitarValor(e) {
-		form.valor = e.currentTarget.value.replace(/[^\d.,]/g, '');
+		const digitos = e.currentTarget.value.replace(/\D/g, '').slice(0, 12);
+		let formatado = '';
+		if (digitos) {
+			const comCentavos = digitos.padStart(3, '0');
+			const inteiro = comCentavos
+				.slice(0, -2)
+				.replace(/^0+(?=\d)/, '')
+				.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+			formatado = `${inteiro},${comCentavos.slice(-2)}`;
+		}
+		// Corrige o campo na hora, mesmo quando o valor formatado é igual ao anterior.
+		e.currentTarget.value = formatado;
+		form.valor = formatado;
 	}
 
 	function novoPedido() {
@@ -348,9 +363,10 @@
 							label="Valor estimado (opcional)"
 							inputmode="numeric"
 							optional
-							hint="Só números. Ex.: 250 ou 1.250,00"
+							hint="Só números: digite 25000 para R$ 250,00"
 							bind:value={form.valor}
 							oninput={aoDigitarValor}
+							maxlength={16}
 							error={erros['orc-valor']}
 						/>
 						<TextField
