@@ -9,6 +9,7 @@
  * @property {string} nome
  * @property {string} email
  * @property {string | null} [avatar_url]
+ * @property {string | null} [telefone]
  * @property {'cliente' | 'profissional'} [tipo]
  * @property {boolean} [tipo_escolhido]
  */

@@ -45,6 +45,12 @@ test.describe('busca', () => {
 
 test.describe('perfil', () => {
 	test('mostra dados e permite pedir orçamento', async ({ page }) => {
+		await page.goto('/entrar/');
+		await page.getByLabel('E-mail ou nome de usuário').fill('demo');
+		await page.getByLabel('Senha', { exact: true }).fill('talentoo123');
+		await page.getByRole('button', { name: 'Entrar' }).click();
+		await expect(page).toHaveURL('http://localhost:4173/');
+
 		await page.goto('/profissional/9003/');
 		await expect(page).toHaveTitle(/Roberto Mendes/);
 		await expect(page.getByRole('heading', { level: 1, name: 'Roberto Mendes' })).toBeVisible();
@@ -59,6 +65,13 @@ test.describe('perfil', () => {
 		await page.getByLabel('Seu nome').fill('Maria Souza');
 		await page.getByLabel('Seu e-mail').fill('maria@exemplo.com');
 		await page.getByLabel('Serviço', { exact: true }).selectOption({ index: 1 });
+		const valor = page.getByLabel('Valor estimado (opcional)');
+		await valor.fill('abc250,00');
+		await expect(valor).toHaveValue('250,00');
+		await valor.fill('3.,.43,.,.,3');
+		await expect(valor).toHaveValue('34,33');
+		await valor.fill('.,.,.,.,');
+		await expect(valor).toHaveValue('');
 		await page.getByLabel('O que precisa ser feito').fill('Preciso de um site para minha loja.');
 		await page.getByRole('button', { name: 'Enviar pedido de orçamento' }).click();
 		await expect(page.getByRole('heading', { name: 'Pedido enviado' })).toBeFocused();

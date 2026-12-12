@@ -8,8 +8,10 @@
 	import TextField from '#lib/components/forms/TextField.svelte';
 	import SelectField from '#lib/components/forms/SelectField.svelte';
 	import ErrorSummary from '#lib/components/forms/ErrorSummary.svelte';
+	import { onMount } from 'svelte';
 	import { disponibilidades, experiencias } from '#lib/data/catalogo.js';
 	import { mascararTelefone } from '#lib/busca.js';
+	import { sessao } from '#lib/auth.svelte.js';
 	import * as v from '#lib/validacao.js';
 
 	/** @type {import('./$types').PageProps} */
@@ -39,7 +41,14 @@
 	}
 
 	// ---------- Pedido de orçamento ----------
-	let form = $state({ nome: '', email: '', telefone: '', servico: '', mensagem: '' });
+	let form = $state({
+		nome: '',
+		email: '',
+		telefone: '',
+		servico: '',
+		mensagem: '',
+		valor: ''
+	});
 	/** @type {Record<string, string>} */
 	let erros = $state({});
 	let enviando = $state(false);
@@ -47,13 +56,28 @@
 	/** @type {HTMLHeadingElement | undefined} */
 	let tituloEnviado = $state();
 
+	// Já preenche com os dados da conta logada; a pessoa pode editar.
+	onMount(() => {
+		if (!sessao.usuario) return;
+		form = {
+			...form,
+			nome: sessao.usuario.nome ?? '',
+			email: sessao.usuario.email ?? '',
+			telefone: sessao.usuario.telefone ?? ''
+		};
+	});
+
 	function validar() {
 		erros = {
 			'orc-nome': v.nome(form.nome),
 			'orc-email': v.email(form.email),
 			'orc-telefone': v.telefone(form.telefone, { opcional: true }),
 			'orc-servico': v.obrigatorio(form.servico, 'Escolha o serviço que você precisa'),
-			'orc-mensagem': v.obrigatorio(form.mensagem, 'Conte o que precisa ser feito')
+			'orc-mensagem': v.obrigatorio(form.mensagem, 'Conte o que precisa ser feito'),
+			'orc-valor':
+				form.valor.trim() && !/^\d{1,3}(\.\d{3})*,\d{2}$/.test(form.valor.trim())
+					? 'Digite um valor como 250 ou 1.250,00'
+					: ''
 		};
 		return v.listaDeErros(erros).length === 0;
 	}
@@ -63,15 +87,66 @@
 		e.preventDefault();
 		if (!validar()) return;
 		enviando = true;
-		await new Promise((r) => setTimeout(r, 800)); // simulação: sem backend ainda
-		enviando = false;
-		enviado = true;
-		await tick();
-		tituloEnviado?.focus();
+		try {
+			const resposta = await fetch('/api/orcamentos', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({
+					profissionalId: p.id,
+					servico: form.servico,
+					mensagem: form.mensagem,
+					valorEstimado: form.valor,
+					contatoNome: form.nome,
+					contatoEmail: form.email,
+					contatoTelefone: form.telefone
+				})
+			});
+			const dados = await resposta.json().catch(() => ({}));
+			if (!resposta.ok) throw new Error(dados.erro ?? 'Não foi possível enviar o pedido.');
+
+			enviado = true;
+			await tick();
+			tituloEnviado?.focus();
+		} catch (err) {
+			erros = {
+				...erros,
+				'orc-mensagem': err instanceof Error ? err.message : 'Não foi possível enviar o pedido.'
+			};
+		} finally {
+			enviando = false;
+		}
+	}
+
+	/**
+	 * Máscara de dinheiro: só dígitos, preenchendo os centavos da direita para a
+	 * esquerda (1234 -> 12,34). Vazio continua vazio, porque o campo é opcional.
+	 * @param {Event & { currentTarget: HTMLInputElement | HTMLTextAreaElement }} e
+	 */
+	function aoDigitarValor(e) {
+		const digitos = e.currentTarget.value.replace(/\D/g, '').slice(0, 12);
+		let formatado = '';
+		if (digitos) {
+			const comCentavos = digitos.padStart(3, '0');
+			const inteiro = comCentavos
+				.slice(0, -2)
+				.replace(/^0+(?=\d)/, '')
+				.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+			formatado = `${inteiro},${comCentavos.slice(-2)}`;
+		}
+		// Corrige o campo na hora, mesmo quando o valor formatado é igual ao anterior.
+		e.currentTarget.value = formatado;
+		form.valor = formatado;
 	}
 
 	function novoPedido() {
-		form = { nome: '', email: '', telefone: '', servico: '', mensagem: '' };
+		form = {
+			nome: sessao.usuario?.nome ?? '',
+			email: sessao.usuario?.email ?? '',
+			telefone: sessao.usuario?.telefone ?? '',
+			servico: '',
+			mensagem: '',
+			valor: ''
+		};
 		erros = {};
 		enviado = false;
 	}
@@ -222,8 +297,8 @@
 				<h2 id="t-orcamento" tabindex="-1" bind:this={tituloEnviado}>Pedido enviado</h2>
 				<Notice tipo="ok" titulo="{primeiroNome} recebeu seu pedido de orçamento.">
 					<p>
-						A resposta chega no e-mail {form.email}. Isto é uma demonstração: nenhuma mensagem foi
-						enviada de verdade.
+						Acompanhe a resposta em <a href={resolve('/solicitacoes')}>Solicitações</a> e no e-mail
+						{form.email}.
 					</p>
 				</Notice>
 				<button class="botao botao-contorno" type="button" onclick={novoPedido}>
@@ -236,59 +311,79 @@
 					e a data são combinados entre vocês.
 				</p>
 
-				<ErrorSummary erros={v.listaDeErros(erros)} />
+				{#if !sessao.logado}
+					<Notice tipo="info" titulo="Entre para pedir orçamento">
+						<p>
+							<a href={resolve('/entrar')}>Entre na sua conta</a> ou
+							<a href={resolve('/cadastro')}>crie uma</a> para enviar o pedido e acompanhar a resposta.
+						</p>
+					</Notice>
+				{:else}
+					<ErrorSummary erros={v.listaDeErros(erros)} />
 
-				<form novalidate onsubmit={enviar}>
-					<TextField
-						id="orc-nome"
-						label="Seu nome"
-						autocomplete="name"
-						bind:value={form.nome}
-						error={erros['orc-nome']}
-					/>
-					<TextField
-						id="orc-email"
-						label="Seu e-mail"
-						type="email"
-						autocomplete="email"
-						inputmode="email"
-						bind:value={form.email}
-						error={erros['orc-email']}
-					/>
-					<TextField
-						id="orc-telefone"
-						label="Telefone ou WhatsApp"
-						type="tel"
-						autocomplete="tel"
-						inputmode="tel"
-						optional
-						hint="Com DDD, por exemplo (94) 99999-8888"
-						bind:value={form.telefone}
-						oninput={(e) => (form.telefone = mascararTelefone(e.currentTarget.value))}
-						error={erros['orc-telefone']}
-					/>
-					<SelectField
-						id="orc-servico"
-						label="Serviço"
-						placeholder="Escolha o serviço"
-						options={opcoesServico.map((s) => ({ value: s, label: s }))}
-						bind:value={form.servico}
-						error={erros['orc-servico']}
-					/>
-					<TextField
-						id="orc-mensagem"
-						label="O que precisa ser feito"
-						multiline
-						maxlength={1000}
-						hint="Diga onde é, para quando precisa e outros detalhes que ajudem no orçamento."
-						bind:value={form.mensagem}
-						error={erros['orc-mensagem']}
-					/>
-					<button class="botao botao-principal" type="submit" disabled={enviando}>
-						<Icon name="send" />
-						{enviando ? 'Enviando pedido…' : 'Enviar pedido de orçamento'}
-					</button>
-				</form>
+					<form novalidate onsubmit={enviar}>
+						<TextField
+							id="orc-nome"
+							label="Seu nome"
+							autocomplete="name"
+							bind:value={form.nome}
+							error={erros['orc-nome']}
+						/>
+						<TextField
+							id="orc-email"
+							label="Seu e-mail"
+							type="email"
+							autocomplete="email"
+							inputmode="email"
+							bind:value={form.email}
+							error={erros['orc-email']}
+						/>
+						<TextField
+							id="orc-telefone"
+							label="Telefone ou WhatsApp"
+							type="tel"
+							autocomplete="tel"
+							inputmode="tel"
+							optional
+							hint="Com DDD, por exemplo (94) 99999-8888"
+							bind:value={form.telefone}
+							oninput={(e) => (form.telefone = mascararTelefone(e.currentTarget.value))}
+							error={erros['orc-telefone']}
+						/>
+						<SelectField
+							id="orc-servico"
+							label="Serviço"
+							placeholder="Escolha o serviço"
+							options={opcoesServico.map((s) => ({ value: s, label: s }))}
+							bind:value={form.servico}
+							error={erros['orc-servico']}
+						/>
+						<TextField
+							id="orc-valor"
+							label="Valor estimado (opcional)"
+							inputmode="numeric"
+							optional
+							hint="Só números: digite 25000 para R$ 250,00"
+							bind:value={form.valor}
+							oninput={aoDigitarValor}
+							maxlength={16}
+							error={erros['orc-valor']}
+						/>
+						<TextField
+							id="orc-mensagem"
+							label="O que precisa ser feito"
+							multiline
+							maxlength={1000}
+							hint="Diga onde é, para quando precisa e outros detalhes que ajudem no orçamento."
+							bind:value={form.mensagem}
+							error={erros['orc-mensagem']}
+						/>
+						<button class="botao botao-principal" type="submit" disabled={enviando}>
+							<Icon name="send" />
+							{enviando ? 'Enviando pedido…' : 'Enviar pedido de orçamento'}
+						</button>
+					</form>
+				{/if}
 			{/if}
 		</section>
 	</div>

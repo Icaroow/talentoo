@@ -4,6 +4,7 @@
 	import { afterNavigate } from '$app/navigation';
 	import { sessao } from '#lib/auth.svelte.js';
 	import Icon from './Icon.svelte';
+	import SinoNotificacoes from './SinoNotificacoes.svelte';
 
 	let menuAberto = $state(false);
 	/** @type {HTMLButtonElement | undefined} */
@@ -66,6 +67,14 @@
 						<a href={resolve('/pedidos')} aria-current={atual('/pedidos')}>Pedidos de clientes</a>
 					</li>
 					<li>
+						<a href={resolve('/solicitacoes')} aria-current={atual('/solicitacoes')}>
+							Solicitações
+						</a>
+					</li>
+					<li>
+						<a href={resolve('/cotacoes')} aria-current={atual('/cotacoes')}>Cotações</a>
+					</li>
+					<li>
 						<a href={resolve('/perfil')} aria-current={atual('/perfil')}>Meu perfil</a>
 					</li>
 				{/if}
@@ -73,6 +82,7 @@
 
 			<div class="acoes">
 				{#if sessao.logado}
+					<SinoNotificacoes />
 					<form method="POST" action={resolve('/api/auth/logout')} class="sair">
 						<button type="submit" class="botao botao-contorno">
 							<Icon name="logout" size={18} /> Sair
