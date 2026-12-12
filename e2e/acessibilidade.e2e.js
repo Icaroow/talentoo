@@ -66,6 +66,20 @@ test('Perfil (logado) passa na auditoria', async ({ page }) => {
 	await auditar(page);
 });
 
+test('Solicitações, cotações e notificações (logado) passam na auditoria', async ({ page }) => {
+	await page.goto('/entrar/');
+	await page.getByLabel('E-mail ou nome de usuário').fill('demo');
+	await page.getByLabel('Senha', { exact: true }).fill('talentoo123');
+	await page.getByRole('button', { name: 'Entrar' }).click();
+	await expect(page).toHaveURL('http://localhost:4173/');
+
+	for (const url of ['/solicitacoes/', '/cotacoes/', '/notificacoes/']) {
+		await page.goto(url);
+		await page.waitForLoadState('networkidle');
+		await auditar(page);
+	}
+});
+
 test('formulário com erros continua acessível', async ({ page }) => {
 	await page.goto('/cadastro/');
 	await page.getByRole('button', { name: 'Criar conta' }).click();

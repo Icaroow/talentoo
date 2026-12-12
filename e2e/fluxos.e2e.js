@@ -45,6 +45,12 @@ test.describe('busca', () => {
 
 test.describe('perfil', () => {
 	test('mostra dados e permite pedir orçamento', async ({ page }) => {
+		await page.goto('/entrar/');
+		await page.getByLabel('E-mail ou nome de usuário').fill('demo');
+		await page.getByLabel('Senha', { exact: true }).fill('talentoo123');
+		await page.getByRole('button', { name: 'Entrar' }).click();
+		await expect(page).toHaveURL('http://localhost:4173/');
+
 		await page.goto('/profissional/9003/');
 		await expect(page).toHaveTitle(/Roberto Mendes/);
 		await expect(page.getByRole('heading', { level: 1, name: 'Roberto Mendes' })).toBeVisible();

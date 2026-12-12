@@ -19,6 +19,7 @@ const DURACAO_PADRAO = 12 * 60 * 60; // 12 horas (em segundos)
  * @property {string} email
  * @property {boolean} email_verificado
  * @property {string | null} avatar_url
+ * @property {string | null} telefone
  * @property {string} tipo
  * @property {boolean} tipo_escolhido
  */
@@ -61,7 +62,7 @@ export async function lerSessao(token) {
 
 	try {
 		const { rows } = await consultar(
-			`SELECT u.id, u.nome, u.email, u.email_verificado, u.avatar_url, u.tipo, u.tipo_escolhido
+			`SELECT u.id, u.nome, u.email, u.email_verificado, u.avatar_url, u.telefone, u.tipo, u.tipo_escolhido
 			   FROM sessoes s
 			   JOIN usuarios u ON u.id = s.usuario_id
 			  WHERE s.token_hash = $1

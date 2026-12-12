@@ -243,4 +243,45 @@ CREATE TRIGGER solicitacoes_atualizado_em
 	BEFORE UPDATE ON solicitacoes
 	FOR EACH ROW EXECUTE FUNCTION definir_atualizado_em();
 
+-- Pedidos de orçamento enviados por um cliente a um profissional.
+CREATE TABLE orcamentos (
+	id               bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	cliente_id       uuid NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
+	profissional_id  bigint NOT NULL REFERENCES profissionais (id) ON DELETE CASCADE,
+	servico          text NOT NULL,
+	mensagem         text NOT NULL,
+	valor_estimado   numeric(12,2) CHECK (valor_estimado IS NULL OR valor_estimado >= 0),
+	contato_nome     text,
+	contato_email    text,
+	contato_telefone text,
+	status           text NOT NULL DEFAULT 'novo'
+		CHECK (status IN ('novo', 'em_conversa', 'aceito', 'recusado', 'cancelado')),
+	criado_em        timestamptz NOT NULL DEFAULT now(),
+	atualizado_em    timestamptz NOT NULL DEFAULT now(),
+	respondido_em    timestamptz
+);
+
+CREATE INDEX orcamentos_cliente_idx      ON orcamentos (cliente_id, criado_em DESC);
+CREATE INDEX orcamentos_profissional_idx ON orcamentos (profissional_id, criado_em DESC);
+
+CREATE TRIGGER orcamentos_atualizado_em
+	BEFORE UPDATE ON orcamentos
+	FOR EACH ROW EXECUTE FUNCTION definir_atualizado_em();
+
+-- Avisos para o sino do site (novo orçamento, resposta etc.).
+CREATE TABLE notificacoes (
+	id           bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	usuario_id   uuid NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
+	tipo         text NOT NULL CHECK (tipo IN (
+		'orcamento_novo', 'orcamento_aceito', 'orcamento_recusado', 'orcamento_cancelado'
+	)),
+	orcamento_id bigint REFERENCES orcamentos (id) ON DELETE CASCADE,
+	titulo       text NOT NULL,
+	texto        text,
+	lida_em      timestamptz,
+	criado_em    timestamptz NOT NULL DEFAULT now()
+);
+
+CREATE INDEX notificacoes_usuario_idx ON notificacoes (usuario_id, criado_em DESC);
+
 COMMIT;

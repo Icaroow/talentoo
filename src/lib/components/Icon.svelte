@@ -38,7 +38,8 @@
 		Image,
 		BadgeCheck,
 		ClipboardList,
-		Wallet
+		Wallet,
+		Bell
 	} from '@lucide/svelte';
 
 	/** @typedef {keyof typeof icones} IconName */
@@ -74,6 +75,7 @@
 		share: Share2,
 		back: ArrowLeft,
 		info: Info,
+		bell: Bell,
 		plus: Plus,
 		image: Image,
 		verified: BadgeCheck,
