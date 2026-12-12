@@ -22,5 +22,18 @@ export const variables = defineEnvVars({
 	GOOGLE_REDIRECT_URI: {
 		description: 'Opcional: sobrescreve a URL de retorno do Google.',
 		schema: (valor) => valor || undefined
+	},
+	EMAIL_FROM: {
+		description: 'E-mail que envia os códigos de recuperação de senha.',
+		schema: (valor) => valor || 'talysonoficial12@gmail.com'
+	},
+	EMAIL_NOME: {
+		description: 'Nome que aparece como remetente.',
+		schema: (valor) => valor || 'Talentoo'
+	},
+	SMTP_URL: {
+		description:
+			'Servidor de e-mail (ex.: smtp://usuario:senha@smtp.brevo.com:587). Sem isso, o código aparece no console.',
+		schema: (valor) => valor || undefined
 	}
 });

@@ -108,6 +108,21 @@ CREATE INDEX sessoes_expira_idx   ON sessoes (expira_em);
 
 COMMENT ON TABLE sessoes IS 'Sessões ativas. O cookie carrega um token aleatório; aqui fica só o hash.';
 
+-- Códigos de recuperação de senha (6 dígitos, enviados por e-mail).
+-- Guardamos apenas o hash do código; ele vale 15 minutos e poucas tentativas.
+CREATE TABLE recuperacao_senha (
+	id          bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	usuario_id  uuid NOT NULL REFERENCES usuarios (id) ON DELETE CASCADE,
+	codigo_hash text NOT NULL,
+	expira_em   timestamptz NOT NULL,
+	tentativas  smallint NOT NULL DEFAULT 0 CHECK (tentativas >= 0),
+	usado_em    timestamptz,
+	criado_em   timestamptz NOT NULL DEFAULT now(),
+	ip          inet
+);
+
+CREATE INDEX recuperacao_senha_usuario_idx ON recuperacao_senha (usuario_id, criado_em DESC);
+
 -- Trilha de auditoria da autenticação. Nunca guarda tokens nem senhas.
 CREATE TABLE eventos_auth (
 	id         bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -120,7 +135,8 @@ CREATE TABLE eventos_auth (
 	criado_em  timestamptz NOT NULL DEFAULT now(),
 	CONSTRAINT eventos_auth_tipo_valido CHECK (
 		tipo IN ('login_google_ok', 'login_google_falha', 'login_senha_ok',
-		         'login_senha_falha', 'logout', 'conta_criada', 'conta_vinculada')
+		         'login_senha_falha', 'logout', 'conta_criada', 'conta_vinculada',
+		         'recuperacao_solicitada', 'senha_recuperada')
 	)
 );
 
